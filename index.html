@@ -1,26 +1,1616 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gauss Moto | Diagnostic Digital Twin v8</title><style>
-*{box-sizing:border-box}body{margin:0;background:#f5f6f8;color:#20242b;font:14px -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}header{height:66px;background:white;border-bottom:1px solid #e2e5ea;display:flex;align-items:center;padding:0 24px;gap:18px}h1{font-size:20px;font-weight:550;margin:0}small,.muted{color:#78818e}button,select{font:inherit;border:1px solid #dce1e7;background:white;border-radius:7px;padding:9px 12px;color:inherit;cursor:pointer}button:hover{background:#eef4ff}button.active{background:#e9f0ff;color:#245dc1;border-color:#c9d9fa}.primary{background:#2464d7;color:white;border:0}.layout{display:grid;grid-template-columns:210px minmax(400px,1fr) 310px;gap:14px;padding:14px;min-height:calc(100vh - 66px)}aside,.panel{background:white;border:1px solid #e1e5eb;border-radius:12px;padding:16px}aside button{display:block;width:100%;text-align:left;border:0;margin:3px 0}h2{font-size:17px;font-weight:550;margin:0 0 12px}h3{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:#78818e;margin:18px 0 10px}main{min-width:0}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}.stat{background:white;border:1px solid #e1e5eb;border-radius:10px;padding:14px}.stat b{display:block;font-size:25px;font-weight:500;margin-top:7px}.viewer{height:470px;position:relative;overflow:hidden;padding:0;background:#fff}.toolbar{position:absolute;z-index:2;top:14px;left:14px;right:14px;display:flex;gap:6px;flex-wrap:wrap}.stage{position:absolute;inset:0}.marker{position:absolute;transform:translate(-50%,-50%);border:1px solid #cbd5e1;background:#fffffff2;border-radius:20px;padding:5px 9px;font-size:11px;white-space:nowrap;box-shadow:0 2px 5px #0001;z-index:1}.marker.bad{border-color:#d84a4a;color:#b42318}.marker.selected{background:#2464d7;color:white}.bottomnote{position:absolute;bottom:12px;left:15px;color:#78818e;font-size:11px;pointer-events:none}.tabs{display:flex;gap:5px;flex-wrap:wrap;margin:12px 0}.content{min-height:220px}.line{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #edf0f3;padding:11px 0}.ok{color:#16805b}.bad{color:#c53b37}.warn{color:#b77916}.pill{font-size:11px;background:#edf5ef;color:#16805b;padding:5px 9px;border-radius:20px}.spacer{flex:1}table{width:100%;border-collapse:collapse;font-size:12px}td,th{text-align:left;padding:10px 6px;border-bottom:1px solid #edf0f3}th{color:#78818e;font-weight:500}pre{white-space:pre-wrap;background:#f5f7fa;padding:12px;border-radius:8px;font-size:11px}canvas.chart{width:100%;height:130px}#status{position:absolute;top:48%;left:25%;right:25%;text-align:center;color:#687483} .actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px} @media(max-width:1050px){.layout{grid-template-columns:155px 1fr}.right{grid-column:2}.viewer{height:420px}}@media(max-width:700px){.layout{display:block}aside{margin-bottom:10px}aside button{display:inline-block;width:auto}.stats{grid-template-columns:repeat(2,1fr)}.right{margin-top:12px}header{padding:0 10px}.viewer{height:380px}}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gauss Moto | Diagnostic Digital Twin</title>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f2f2f7;
+  --grouped: #ffffff;
+  --label: #1c1c1e;
+  --secondary: rgba(60, 60, 67, 0.74);
+  --tertiary: rgba(60, 60, 67, 0.42);
+  --separator: rgba(60, 60, 67, 0.16);
+  --fill: rgba(120, 120, 128, 0.16);
+  --blue: #0057c2;
+  --on-blue: #ffffff;
+  --green: #1b7a38;
+  --red: #c41818;
+  --orange: #9a4e00;
+  --bar: #0057c2;
+  --stage: #e8e8ed;
+  --shadow: 0 12px 32px rgba(16, 24, 40, 0.1), 0 1px 2px rgba(16, 24, 40, 0.06);
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+  --left: 292px;
+  --right: 332px;
+}
+body[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #000000;
+  --grouped: #1c1c1e;
+  --label: #f2f2f7;
+  --secondary: rgba(235, 235, 245, 0.72);
+  --tertiary: rgba(235, 235, 245, 0.4);
+  --separator: rgba(84, 84, 88, 0.65);
+  --fill: rgba(120, 120, 128, 0.32);
+  --blue: #409cff;
+  --on-blue: #041226;
+  --green: #3ddc84;
+  --red: #ff6961;
+  --orange: #ffb340;
+  --bar: #00356f;
+  --stage: #2c2c2e;
+  --shadow: 0 14px 36px rgba(0, 0, 0, 0.45), 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--label);
+  font: 16px/1.35 var(--font);
+  font-variant-numeric: tabular-nums;
+}
+::selection { background: rgba(0, 87, 194, 0.22); }
+* { scrollbar-width: thin; scrollbar-color: rgba(60, 60, 67, 0.45) transparent; }
+button, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+[hidden] { display: none !important; }
+.ok { color: var(--green); font-weight: 600; }
+.bad { color: var(--red); font-weight: 600; }
+.warn { color: var(--orange); font-weight: 600; }
 
-:root{--ink:#17212c;--muted:#687687;--blue:#1769d2;--border:#e4e8ed}body{background:#f4f5f7;color:var(--ink);font-size:13px}header{height:72px;padding:0 28px;gap:22px}h1{font-size:18px;font-weight:500;letter-spacing:-.5px}header small{font-size:11px;letter-spacing:.4px}.brand{font-size:15px;font-weight:650;letter-spacing:2px;border-right:1px solid var(--border);padding-right:22px}.layout{grid-template-columns:190px minmax(0,1fr) 290px;gap:0;padding:0;min-height:calc(100vh - 72px)}aside{border:0;border-radius:0;padding:22px 14px;background:#fff;border-right:1px solid var(--border)}aside.right{border-right:0;border-left:1px solid var(--border);padding:24px 18px}main{padding:24px;min-width:0}.intro{display:flex;align-items:end;justify-content:space-between;margin-bottom:18px}.intro h2{font-size:29px;font-weight:400;letter-spacing:-1.1px;margin:4px 0}.eyebrow{font-size:10px;letter-spacing:1.7px;color:#687687;text-transform:uppercase}.stats{gap:0;background:#fff;border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:16px}.stat{border:0;border-right:1px solid var(--border);border-radius:0;padding:16px}.stat:last-child{border:0}.stat b{font-size:29px;font-weight:400;letter-spacing:-1px}.viewer{height:clamp(510px,65vh,850px);border-radius:14px;background:#f7f8fa}.toolbar{top:17px;left:18px;right:18px;align-items:center}.toolbar button{font-size:11px;background:#fff;border-color:#e0e5eb;padding:8px 10px}.toolbar button.active{background:#17212c;color:white}.viewerheading{position:absolute;top:66px;left:22px;z-index:2;pointer-events:none}.viewerheading strong{display:block;font-size:21px;font-weight:400;letter-spacing:-.6px;margin-top:4px}.marker{box-shadow:none;font-size:10px;padding:5px 8px;border-radius:5px}.marker.selected{background:#1769d2}.bottomnote{bottom:18px;left:22px}.legend{position:absolute;right:18px;bottom:16px;font-size:10px;color:#687687;z-index:2;pointer-events:none}.legend i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#1769d2;margin:0 4px 0 10px}.legend i:last-of-type{background:#d84a4a}.tabs{margin:18px 0 0;gap:0;border-bottom:1px solid #dce1e7}.tabs button{border:0;border-radius:0;background:transparent;font-size:12px;padding:12px 13px}.tabs button.active{border-bottom:2px solid #1769d2;color:#1769d2;background:transparent}.content{border-radius:0 0 12px 12px;border-top:0;padding:22px;min-height:260px}aside button{font-size:12px;padding:9px 10px}aside h3{font-size:10px;letter-spacing:1.4px;margin:20px 0 10px}aside h3:first-child{margin-top:0}.right h2{font-size:23px;font-weight:400;letter-spacing:-.5px}.line{font-size:12px}.primary{background:#17212c}.scenario{border:1px solid var(--border);background:white;border-radius:10px;padding:14px;margin:14px 0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.scenario strong{font-weight:500;margin-right:auto}.scenario select{max-width:210px}.scenario button{font-size:12px}.statusdot{display:inline-block;width:7px;height:7px;background:#16805b;border-radius:50%;margin-right:5px}.pill{background:#edf5ef}.modeltag{margin-left:auto;font-size:10px;letter-spacing:1px;color:#687687}.stage canvas{display:block}.right #events .line{display:block}.right #events .line small{display:block;margin-bottom:4px}@media(max-width:1100px){.layout{grid-template-columns:155px minmax(0,1fr)}.right{grid-column:2}.viewer{height:520px}main{padding:15px}}@media(max-width:700px){.layout{display:block}.brand{display:none}.intro h2{font-size:23px}.viewer{height:480px}.viewerheading{top:105px}.stats{grid-template-columns:repeat(2,1fr)}.modeltag{display:none}.legend{display:none}header{padding:0 12px}.right{margin:0}}
+header.nav {
+  height: 64px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 20px;
+  background: var(--bar);
+  color: #fff;
+  position: sticky;
+  top: 0;
+  z-index: 30;
+}
+.brand { display: flex; flex-direction: column; min-width: 0; }
+.brand strong { font-size: 20px; font-weight: 700; letter-spacing: -0.03em; }
+.brand span { font-size: 13px; color: rgba(255, 255, 255, 0.84); }
+.spacer { flex: 1; }
+.pill {
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+}
+header.nav button {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+  font-weight: 600;
+}
+header.nav button[aria-pressed="true"] { background: #fff; color: var(--bar); }
+header.nav :focus-visible { outline-color: var(--on-blue); }
 
-:root{--surface:#fff;--canvas:#f4f5f7;--edge:#e4e8ed;--fg:#17212c;--accent:#1769d2}body[data-theme=dark]{--surface:#181c23;--canvas:#101318;--edge:#303640;--fg:#e8edf5;--accent:#79adff;--border:#303640;--ink:#e8edf5;color-scheme:dark}body{background:var(--canvas);color:var(--fg)}header,aside,aside.right,.panel,.stats,.stat,.scenario,button,select,.toolbar button{background:var(--surface);border-color:var(--edge);color:var(--fg)}.line,td,th,.tabs{border-color:var(--edge)}pre{background:var(--canvas)}.primary,.toolbar button.active{background:var(--accent);color:var(--surface)}.marker{width:12px;height:12px;padding:0;border:2px solid white;border-radius:50%;background:#2680e9;overflow:visible;animation:pulse 1.8s infinite;z-index:3}.marker.bad{background:#e34b4b}.marker.selected{background:#2680e9;outline:2px solid var(--accent)}.marker span{display:none;position:absolute;left:18px;top:-7px;background:var(--surface);color:var(--fg);padding:5px 8px;border:1px solid var(--edge);border-radius:5px;white-space:nowrap;font-size:11px;pointer-events:none}.marker.reveal span{display:block}@keyframes pulse{0%,100%{box-shadow:0 0 0 0 #2680e955}50%{box-shadow:0 0 0 7px #2680e900}}@media(prefers-reduced-motion:reduce){.marker{animation:none}}.controlDeck{margin:14px 0;padding:18px}.controlDeck h2{font-size:18px;font-weight:450}.controlGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.controlGrid button{text-align:left;min-height:44px}.controlGrid button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}.controlGrid button:disabled{opacity:.45;cursor:not-allowed}.appearance{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.swatch{width:28px;height:28px;padding:0;border-radius:50%;border:2px solid var(--edge)}.swatch[aria-pressed=true]{outline:2px solid var(--accent)}.controlDeck small{display:block;margin-top:10px}.viewerheading strong{font-size:18px}button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.workspacebar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 8px 16px;
+  background: color-mix(in srgb, var(--grouped) 86%, transparent);
+  backdrop-filter: saturate(180%) blur(18px);
+  border-bottom: 0.5px solid var(--separator);
+  position: sticky;
+  top: 64px;
+  z-index: 25;
+}
+.workspacebar button, .textbtn {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--blue);
+  font-weight: 600;
+}
+.workspacebar button[aria-expanded="false"] { color: var(--secondary); }
+.workspacebar button:disabled { color: var(--tertiary); }
+.workspacebar label { margin-left: auto; font-size: 13px; color: var(--secondary); }
+select, .field {
+  appearance: none;
+  min-height: 44px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--fill) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23666' stroke-width='2' stroke-linecap='round'><path d='M6 9l6 6 6-6'/></svg>") right 12px center no-repeat;
+  padding: 0 36px 0 12px;
+  color: var(--label);
+}
 
-/* HUD workspace: projected markers stay attached to vehicle coordinates. */
-body[data-theme=dark]{--surface:#111c27;--canvas:#080f17;--edge:#304354;--fg:#e8f0f6;--accent:#22d9f3;--border:#304354;--ink:#e8f0f6;--muted:#9aafbf}body[data-theme=dark] small,body[data-theme=dark] .eyebrow,body[data-theme=dark] h3,body[data-theme=dark] .legend,body[data-theme=dark] .bottomnote{color:#9aafbf}body[data-theme=dark] button:hover{background:#203747}body[data-theme=dark] button.active,body[data-theme=dark] button[aria-pressed=true]{background:#123344;color:#55eaff;border-color:#22d9f3}body[data-theme=dark] .ok{color:#38e5a3}body[data-theme=dark] .bad{color:#ff737b}body[data-theme=dark] .warn{color:#ffd36a}header{height:64px;position:sticky;top:0;z-index:20}.layout{grid-template-columns:220px minmax(0,1fr) 330px;min-height:calc(100vh - 64px)}main{padding:16px}.intro{margin-bottom:12px}.intro h2{font-size:23px}.viewer{height:clamp(480px,67vh,900px);background:var(--canvas);border:1px solid var(--edge)}.viewerheading{top:100px}.stats{margin:12px 0}.stat b{font-size:24px}.right .controlDeck{padding:0;border:0;margin:0 0 20px;background:transparent}.controlGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.controlGrid button{text-align:center;min-height:60px;padding:7px 3px;font-size:11px;border:1px solid var(--edge);margin:0}.controlGrid button:before{content:attr(data-glyph);display:block;font-size:20px;line-height:24px;margin-bottom:4px}.appearance button{width:auto;display:inline-block;border:1px solid var(--edge)}.appearance .swatch{width:28px;padding:0}.marker,.marker.selected,.marker.bad{--hud:#00dbe9;width:42px;height:42px;border:1px solid var(--hud);background:transparent;color:var(--hud);outline:none;box-shadow:0 0 13px color-mix(in srgb,var(--hud) 35%,transparent),inset 0 0 9px color-mix(in srgb,var(--hud) 20%,transparent);animation:none;isolation:isolate}.marker.bad{--hud:#ff5369}.marker:before{content:'';position:absolute;inset:-8px;border:2px dashed var(--hud);border-radius:50%;opacity:.75;animation:hudSpin 12s linear infinite;pointer-events:none}.marker:after{content:'';position:absolute;inset:-13px;border:1px solid var(--hud);border-radius:50%;animation:hudPulse 2s ease-out infinite;pointer-events:none}.marker .reticle{position:absolute;inset:8px;border:2px solid var(--hud);border-radius:50%;background:radial-gradient(circle,#fff 0 12%,var(--hud) 15% 26%,transparent 30%);box-shadow:0 0 10px var(--hud);pointer-events:none}.marker.selected{border-width:2px;box-shadow:0 0 20px var(--hud)}.marker span{left:48px;top:4px;border:1px solid var(--hud);border-radius:3px;color:var(--fg);background:var(--surface);padding:9px 12px}.marker.reveal span:before{content:'';position:absolute;width:13px;height:1px;background:var(--hud);left:-14px;top:50%}.marker:hover{background:transparent}.legend i{background:#00dbe9}.legend i:last-of-type{background:#ff5369}@keyframes hudSpin{to{transform:rotate(360deg)}}@keyframes hudPulse{0%{transform:scale(.7);opacity:.9}100%{transform:scale(1.35);opacity:0}}@media(prefers-reduced-motion:reduce){.marker:before,.marker:after{animation:none}}@media(max-width:1150px){.layout{grid-template-columns:170px minmax(0,1fr)}.right{grid-column:2}.viewer{height:540px}}@media(max-width:700px){.layout{display:block}.viewer{height:440px}.marker,.marker.selected,.marker.bad{width:30px;height:30px}.marker .reticle{inset:5px}header{position:static}.right{margin:0}}
- .marker{pointer-events:auto} .viewer:fullscreen #stage{height:calc(100vh - 100px)!important} #stage canvas{touch-action:none} 
-/* v8 flight-deck HMI */
-[hidden]{display:none!important}body[data-theme=dark]{--surface:#101a22;--canvas:#080e14;--edge:#293c49;--fg:#e1edf3;--accent:#48d9eb}body{font-size:14px;font-variant-numeric:tabular-nums}header{height:64px}.layout{grid-template-columns:210px minmax(0,1fr) 310px;gap:0}main{padding:12px}aside,aside.right{padding:14px 12px}.intro{display:none}.stats{margin:0 0 10px;border-radius:5px}.stat{padding:12px}.stat b{font-family:ui-monospace,monospace;font-size:25px}.viewer{height:clamp(480px,65vh,900px);display:flex;flex-direction:column;border-radius:6px;padding:0}.toolbar{position:relative;inset:auto;padding:8px;flex:0 0 auto;gap:5px;border-bottom:1px solid var(--edge);background:var(--surface)}.toolbar button{min-height:44px;font-size:12px;padding:8px 11px}.viewport{position:relative;flex:1;min-height:0;overflow:hidden}.stage{touch-action:none}.stage canvas{touch-action:none}.viewer:fullscreen{height:100%;width:100%;border:0;border-radius:0}.panel,.scenario{border-radius:5px}.controlDeck{margin:0 0 16px}.controlGrid{grid-template-columns:repeat(2,minmax(0,1fr))}button,select{min-height:44px;border-radius:5px}aside button{min-height:44px;font-size:13px}button.active,button[aria-pressed=true]{border-color:var(--accent)}.swatch{width:44px;height:44px}.tabs button{min-height:44px}.marker{pointer-events:auto}.marker span{font-size:12px}.right h2{font-size:19px}.right .line{font-size:13px}h3{letter-spacing:1.5px}body[data-theme=dark] .pill{background:#12372f;color:#65e5b1}body[data-theme=dark] .primary{background:#143c48;color:#8cefff;border:1px solid #377d8b}.scenario{margin:10px 0}.content{padding:16px}.brand{letter-spacing:2px} @media(max-width:1150px){.layout{grid-template-columns:180px minmax(0,1fr)}.right{grid-column:2}.viewer{height:65vh}}@media(max-width:700px){.layout{display:flex;flex-direction:column}main{order:0}aside{order:1}aside.right{order:2}.viewer{height:55vh;min-height:380px}header{position:static;height:auto;flex-wrap:wrap;padding:10px}.toolbar button{flex:1 0 auto}.stats{grid-template-columns:repeat(2,1fr)}}
+.layout {
+  --left: 292px;
+  --right: 332px;
+  display: grid;
+  grid-template-columns: var(--left) minmax(0, 1fr) var(--right);
+  min-height: calc(100dvh - 116px);
+  align-items: stretch;
+}
+#workspace.left-closed { --left: 0px; }
+#workspace.right-closed { --right: 0px; }
+#workspace.left-closed > #systemsPanel,
+#workspace.right-closed > #inspectorPanel { display: none; }
+#workspace > #systemsPanel { grid-column: 1; }
+#workspace > main { grid-column: 2; }
+#workspace > #inspectorPanel { grid-column: 3; }
+#workspace[data-focus="systems"],
+#workspace[data-focus="inspector"],
+#workspace[data-focus="vehicle"],
+#workspace[data-focus="tools"] { display: block; }
+#workspace[data-focus="systems"] > main,
+#workspace[data-focus="systems"] > #inspectorPanel,
+#workspace[data-focus="inspector"] > main,
+#workspace[data-focus="inspector"] > #systemsPanel,
+#workspace[data-focus="vehicle"] > aside,
+#workspace[data-focus="tools"] > aside { display: none; }
+#workspace[data-focus="systems"] > #systemsPanel,
+#workspace[data-focus="inspector"] > #inspectorPanel,
+#workspace[data-focus="vehicle"] > main,
+#workspace[data-focus="tools"] > main { display: flex; flex-direction: column; width: 100%; min-height: calc(100dvh - 140px); }
+#workspace[data-focus="vehicle"] [data-surface="tools"],
+#workspace[data-focus="tools"] [data-surface="vehicle"] { display: none; }
+#workspace[data-focus="vehicle"] .viewer { min-height: calc(100dvh - 150px); }
+#workspace[data-focus="systems"] #zones,
+#workspace[data-focus="systems"] #nav { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
+#workspace[data-focus="systems"] .row { border-radius: 12px; }
 
-/* v8: independent panels and focused HMI layouts */
-.workspacebar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 16px;background:var(--surface);border-bottom:1px solid var(--edge);position:sticky;top:0;z-index:20}.workspacebar button,.workspacebar select{min-height:44px}.workspacebar label{margin-left:auto;color:var(--muted);font-size:12px}.layout#workspace{--left-width:190px;--right-width:310px;display:grid;grid-template-columns:var(--left-width) minmax(0,1fr) var(--right-width);min-height:calc(100dvh - 140px)}#workspace>aside.right{grid-column:3}#workspace>main{grid-column:2}#workspace>#systemsPanel{grid-column:1}#workspace.left-closed{--left-width:0px}#workspace.right-closed{--right-width:0px}#workspace.left-closed>#systemsPanel,#workspace.right-closed>#inspectorPanel{display:none}#workspace[data-focus]:not([data-focus=all]){display:block}#workspace[data-focus]:not([data-focus=all])>aside,#workspace[data-focus]:not([data-focus=all])>main{display:none}#workspace[data-focus=systems]>#systemsPanel,#workspace[data-focus=inspector]>#inspectorPanel,#workspace[data-focus=vehicle]>main,#workspace[data-focus=tools]>main{display:block;width:100%;margin:0}#workspace[data-focus=vehicle]>main{padding:8px}#workspace[data-focus=vehicle] main>*:not(.viewer),#workspace[data-focus=tools] main>.viewer,#workspace[data-focus=tools] main>.intro,#workspace[data-focus=tools] main>.scenario{display:none}#workspace[data-focus=vehicle] .viewer{height:calc(100dvh - 155px);min-height:300px}#workspace[data-focus=tools] #content{min-height:55vh}#workspace[data-focus=systems] #zones,#workspace[data-focus=systems] #nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}#workspace[data-focus=inspector] .chart{max-width:900px;height:220px}#workspace[data-focus=inspector] .controlDeck{max-width:100%}.workspacebar button[aria-expanded=false]{opacity:.7}.workspacebar button:disabled{opacity:.45;cursor:not-allowed}@media(max-width:1050px){.layout#workspace{--left-width:155px;--right-width:270px}}@media(max-width:800px){.layout#workspace[data-focus=all]{display:flex;flex-direction:column}.layout#workspace[data-focus=all]>main{order:-1}.workspacebar label{margin-left:0}.workspacebar{position:relative}.workspacebar select{max-width:100%}#workspace[data-focus=vehicle] .viewer{height:65dvh}} 
-</style><script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script></head><body><header><div class="brand">GAUSS MOTO</div><div><h1>Vehicle Digital Twin <small> / v8</small></h1><small>DIAGNOSTIC ENGINEERING WORKSPACE</small></div><div class="spacer"></div><span class="pill">SIMULATION</span><button id="theme">Dark mode</button><button id="pause">Pause telemetry</button></header><div class="workspacebar" role="region" aria-label="Workspace layout"><button id="toggleLeft" aria-controls="systemsPanel" aria-expanded="true">◧ Systems</button><button id="toggleRight" aria-controls="inspectorPanel" aria-expanded="true">Inspector ◨</button><label for="workspaceView">Focus view</label><select id="workspaceView"><option value="all">Full workspace</option><option value="vehicle">3D vehicle</option><option value="systems">Systems navigation</option><option value="inspector">Diagnostic inspector</option><option value="tools">Current engineering tool</option><option value="signals">Live signals</option><option value="dtcs">DTCs</option><option value="repair">Guided repair</option><option value="tests">Test automation</option><option value="calibration">Calibration</option><option value="firmware">Firmware</option><option value="analysis">Fault analysis</option><option value="requirements">Requirements</option><option value="metrics">Session metrics</option><option value="logs">Event logs</option></select><button id="restoreWorkspace">Restore layout</button><button id="workspaceFullscreen">Full screen</button></div><div class="layout" id="workspace"><aside id="systemsPanel"><h3>Vehicle zones</h3><div id="zones"></div><h3>Engineering tools</h3><div id="nav"></div><h3>Vehicle profile</h3><small>Concept EV · simulated systems · SIM-001<br>Firmware 1.4.2<br>Virtual CAN / DoIP</small></aside><main><div class="intro"><div><div class="eyebrow">Vehicle engineering / Digital twin</div><h2>Vehicle health & diagnostics</h2><small>Concept EV · simulated systems · SIM-001 · Virtual vehicle network</small></div><small><span class="statusdot"></span>Simulation online</small></div><div class="stats"><div class="stat"><small>Health index</small><b id="health">100%</b></div><div class="stat"><small>Modules online</small><b id="online">12/12</b></div><div class="stat"><small>Active DTCs</small><b id="count">0</b></div><div class="stat"><small>Vehicle speed</small><b>0 <small>km/h</small></b></div></div><div class="panel viewer"><div class="toolbar"><button data-view="iso">3D</button><button data-view="top">Top</button><button data-view="side">Side</button><button data-view="front">Front</button><button id="xray">X-ray</button><button id="labels">Reticle</button><button id="zoneText">Label</button><button id="resetview">Reset view</button><button id="focus">Focus ECU</button><button id="fullscreen">Expand</button></div><div class="viewport"><div id="stage" class="stage"></div><div id="status">Initializing 3D viewport…</div></div></div><div class="scenario"><strong>Simulation scenarios</strong><select id="scenario"><option>12 V power instability</option><option>Network interruption</option><option>Cooling degradation</option><option>Sensor discrepancy</option></select><button id="runScenario" class="primary">Run scenario</button><button id="resetScenario">Reset vehicle</button></div><div class="tabs" id="tabs"></div><div class="panel content" id="content"></div></main><aside class="right" id="inspectorPanel"><section class="panel controlDeck"><h2>Vehicle controls</h2><div class="appearance"><button id="bodyTab" class="active">Body control</button><button id="appearanceTab">Appearance</button><button id="bodyReset">Reset controls</button></div><div id="bodyPane"><h3>Available actuators</h3><div class="controlGrid" id="closures"></div><h3>Exterior lighting & visibility</h3><div class="controlGrid" id="lighting"></div></div><div id="appearancePane" hidden><h3>Exterior paint</h3><div class="appearance" id="paints"></div><h3>Workspace</h3><div class="appearance"><button id="theme2">Toggle light / dark</button><button id="gridToggle">Toggle floor grid</button></div></div><small id="bodyStatus" role="status">Waiting for vehicle model…</small></section><h3>Diagnostic inspector</h3><h2 id="moduleTitle"></h2><small id="moduleSub"></small><div id="details"></div><h3>Live signal</h3><canvas class="chart" id="chart" width="540" height="220"></canvas><h3>Fault injection</h3><select id="fault" style="width:100%"><option>Supply undervoltage</option><option>Communication timeout</option><option>Sensor plausibility</option><option>Thermal overload</option><option>Firmware mismatch</option></select><div class="actions"><button class="primary" id="inject">Inject fault</button><button id="clear">Clear fault</button></div><h3>Simulation events</h3><div id="events"></div></aside></div>
+aside { padding: 8px 12px 28px; overflow: auto; background: var(--bg); }
+main { padding: 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.group-label {
+  margin: 18px 16px 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--secondary);
+}
+.group-label:first-child { margin-top: 10px; }
+.inset {
+  background: var(--grouped);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.profile { padding: 4px 0; }
+.profile p { margin: 0; padding: 11px 16px; border-top: 0.5px solid var(--separator); font-size: 15px; }
+.profile p:first-of-type { border-top: 0; }
+
+.row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  min-height: 52px;
+  padding: 8px 14px;
+  border: 0;
+  border-top: 0.5px solid var(--separator);
+  background: var(--grouped);
+  border-radius: 0;
+}
+.list .row:first-child, .inset > .row:first-child { border-top: 0; }
+.row.active { background: color-mix(in srgb, var(--blue) 14%, var(--grouped)); }
+.row .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); flex: 0 0 auto; }
+.row.bad .dot { background: var(--red); }
+.row-copy { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.row-copy strong { font-size: 16px; font-weight: 600; }
+.row-copy small, .row small { color: var(--secondary); font-size: 13px; }
+.row svg { width: 16px; height: 16px; stroke: var(--tertiary); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+.metrics { display: grid; grid-template-columns: repeat(4, 1fr); }
+.metric { padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.metric + .metric { box-shadow: inset 1px 0 0 var(--separator); }
+.metric span { font-size: 13px; color: var(--secondary); }
+.metric b { font-size: 22px; font-weight: 650; letter-spacing: -0.03em; }
+
+.viewer {
+  flex: 1;
+  min-height: 520px;
+  display: flex;
+  flex-direction: column;
+  background: var(--grouped);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.viewer-bar { display: flex; align-items: center; gap: 8px; padding: 8px; flex-wrap: wrap; }
+.segmented {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: var(--fill);
+  border-radius: 12px;
+  min-width: 0;
+}
+.segmented button {
+  flex: 1;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--label);
+  font-weight: 600;
+  font-size: 14px;
+}
+.segmented button.active {
+  background: var(--grouped);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12), 0 1px 1px rgba(0, 0, 0, 0.06);
+}
+.iconrow { display: flex; gap: 6px; margin-left: auto; }
+.iconbtn {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 12px;
+  background: var(--fill);
+  color: var(--label);
+  padding: 0;
+}
+.iconbtn svg, .act svg, .tabbar svg {
+  width: 22px;
+  height: 22px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.iconbtn[aria-pressed="true"] { background: var(--blue); color: var(--on-blue); }
+.viewport { position: relative; flex: 1; min-height: 360px; background: var(--stage); }
+.stage { position: absolute; inset: 0; }
+.stage canvas { display: block; touch-action: none; }
+#status {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  text-align: center;
+  color: var(--label);
+}
+.caption {
+  margin: 0;
+  color: var(--secondary);
+  font-size: 13px;
+  font-weight: 600;
+}
+.marker {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--blue);
+  box-shadow: 0 8px 18px rgba(0, 40, 80, 0.28), 0 1px 2px rgba(0, 0, 0, 0.18);
+  transform: translate(-50%, -50%);
+  z-index: 3;
+}
+.marker.bad { background: var(--red); }
+.marker.selected { animation: pinDrop 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.marker .reticle { display: none; }
+.marker span {
+  display: none;
+  position: absolute;
+  left: 24px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: var(--grouped);
+  color: var(--label);
+  border-radius: 10px;
+  padding: 6px 10px;
+  font-size: 13px;
+  font-weight: 650;
+  white-space: nowrap;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.16), 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+.marker.reveal span { display: block; }
+@keyframes pinDrop {
+  from { transform: translate(-50%, -90%) scale(0.7); }
+  to { transform: translate(-50%, -50%) scale(1); }
+}
+
+.drivebar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 12px; }
+.drivebar .segmented { flex: 0 0 220px; }
+.drivebar .switch-row { border: 0; padding: 8px 12px; min-height: 44px; }
+#adasStatus { margin: 0 0 0 auto; font-size: 14px; font-weight: 650; }
+.scenario { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 12px; }
+.scenario-copy { margin-right: auto; display: flex; flex-direction: column; gap: 2px; min-width: 160px; }
+.scenario-copy small { color: var(--secondary); font-size: 13px; }
+.scenario select { min-width: min(100%, 240px); }
+.primary, .fill, .content > .primary {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 12px;
+  font-weight: 650;
+}
+.primary { background: var(--blue); color: var(--on-blue); }
+.fill { background: var(--fill); color: var(--label); }
+.primary:active, .fill:active, .iconbtn:active, .act:active, .row:active { transform: scale(0.98); }
+
+.chips { display: flex; gap: 8px; overflow-x: auto; padding: 2px; }
+.chips button {
+  flex: 0 0 auto;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--fill);
+  color: var(--label);
+  font-weight: 600;
+  font-size: 14px;
+}
+.chips button.active { background: var(--blue); color: var(--on-blue); }
+.content { padding: 8px 0 12px; }
+.content h2 { margin: 8px 16px 10px; font-size: 22px; font-weight: 700; letter-spacing: -0.03em; }
+.content p, .content ol, .content > .primary { margin-left: 16px; margin-right: 16px; }
+.content p { color: var(--secondary); }
+.content ol { padding-left: 36px; }
+.content > .primary { margin-top: 12px; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 12px 16px; }
+th { font-size: 12px; font-weight: 650; color: var(--secondary); }
+td { border-top: 0.5px solid var(--separator); font-size: 15px; }
+tr[data-id] { cursor: pointer; }
+tr[data-id]:hover { background: var(--fill); }
+pre {
+  margin: 0 16px;
+  white-space: pre-wrap;
+  background: var(--bg);
+  color: var(--label);
+  border-radius: 10px;
+  padding: 12px;
+  font-size: 12px;
+}
+
+.pane { padding: 4px 0 8px; }
+.actgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 0 12px 8px; }
+.act {
+  min-height: 76px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--fill);
+  color: var(--label);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 12px;
+  text-align: left;
+}
+.act[aria-pressed="true"] { background: color-mix(in srgb, var(--blue) 18%, var(--grouped)); color: var(--blue); }
+.act-label { font-size: 13px; font-weight: 650; }
+.swatches { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px 12px; }
+.swatch { width: 36px; height: 36px; border-radius: 50%; border: 2px solid var(--grouped); box-shadow: 0 0 0 1px var(--separator); padding: 0; }
+.swatch[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--blue); }
+.switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  padding: 8px 16px;
+  border-top: 0.5px solid var(--separator);
+}
+.switch {
+  width: 51px;
+  height: 31px;
+  border: 0;
+  border-radius: 16px;
+  background: #e9e9eb;
+  padding: 0;
+  position: relative;
+  flex: 0 0 auto;
+}
+.switch:before {
+  content: "";
+  position: absolute;
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  background: white;
+  top: 2px;
+  left: 2px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.22), 0 1px 1px rgba(0, 0, 0, 0.08);
+  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.switch[aria-checked="true"] { background: #34c759; }
+.switch[aria-checked="true"]:before { transform: translateX(20px); }
+#bodyReset { margin: 8px 12px 0; width: calc(100% - 24px); }
+#bodyStatus { display: block; margin: 10px 16px 0; color: var(--secondary); font-size: 13px; }
+.inspector-title { margin: 0; padding: 14px 16px 0; font-size: 22px; font-weight: 700; letter-spacing: -0.03em; }
+#moduleSub { display: block; padding: 2px 16px 10px; color: var(--secondary); }
+.line { display: flex; justify-content: space-between; gap: 12px; padding: 11px 16px; border-top: 0.5px solid var(--separator); font-size: 15px; }
+.chart-wrap { padding: 8px 12px 12px; }
+canvas.chart { width: 100%; height: 150px; display: block; background: var(--bg); border-radius: 10px; }
+.stack { display: flex; flex-direction: column; gap: 8px; padding: 0 12px 12px; }
+.stack select, .stack .primary, .stack .fill { width: 100%; }
+.actions { display: flex; gap: 8px; }
+.actions > * { flex: 1; }
+#events .line { display: block; }
+#events .line small { display: block; color: var(--secondary); margin-bottom: 2px; }
+#events { padding-bottom: 8px; }
+
+.toast {
+  position: fixed;
+  left: 50%;
+  top: 76px;
+  transform: translate(-50%, -8px);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 40;
+  max-width: min(440px, calc(100% - 24px));
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: rgba(28, 28, 30, 0.92);
+  color: #fff;
+  font-weight: 650;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.24);
+  transition: opacity 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+.tabbar { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .marker.selected, .switch:before, .toast { animation: none; transition: none; }
+  .primary:active, .fill:active, .iconbtn:active, .act:active, .row:active { transform: none; }
+}
+@media (max-width: 1100px) {
+  .layout { --left: 240px; --right: 280px; }
+  .metrics { grid-template-columns: 1fr 1fr; }
+  .metric:nth-child(3) { box-shadow: none; }
+  .metric:nth-child(odd) { box-shadow: none; }
+  .metric:nth-child(even) { box-shadow: inset 1px 0 0 var(--separator); }
+}
+@media (max-width: 800px) {
+  header.nav { height: auto; min-height: 64px; flex-wrap: wrap; padding: 10px 12px; position: static; }
+  .workspacebar { position: static; top: auto; }
+  .workspacebar label { margin-left: 0; }
+  .layout, #workspace[data-focus="all"] { display: flex; flex-direction: column; }
+  #workspace[data-focus="all"] > main { order: -1; }
+  .viewer { min-height: 420px; }
+  .brand span, .pill { display: none; }
+  .tabbar {
+    display: flex;
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    z-index: 35;
+    padding: 4px 8px calc(6px + env(safe-area-inset-bottom));
+    background: color-mix(in srgb, var(--grouped) 88%, transparent);
+    backdrop-filter: saturate(180%) blur(18px);
+    border-top: 0.5px solid var(--separator);
+  }
+  .tabbar button {
+    flex: 1;
+    border: 0;
+    background: transparent;
+    color: var(--secondary);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    min-height: 50px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .tabbar button.active { color: var(--blue); }
+  body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+}
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="brand"><strong>Gauss Moto</strong><span>Diagnostic twin · SIM-001</span></div>
+  <div class="spacer"></div>
+  <span class="pill">Simulation</span>
+  <button type="button" id="theme" aria-pressed="false">Dark</button>
+  <button type="button" id="pause" aria-pressed="false">Pause</button>
+</header>
+<div class="workspacebar" role="region" aria-label="Workspace layout">
+  <button type="button" id="toggleLeft" aria-controls="systemsPanel" aria-expanded="true">Systems</button>
+  <button type="button" id="toggleRight" aria-controls="inspectorPanel" aria-expanded="true">Inspector</button>
+  <label for="workspaceView">Focus</label>
+  <select id="workspaceView">
+    <option value="all">Full workspace</option>
+    <option value="vehicle">3D vehicle</option>
+    <option value="systems">Systems navigation</option>
+    <option value="inspector">Diagnostic inspector</option>
+    <option value="tools">Current engineering tool</option>
+    <option value="signals">Live signals</option>
+    <option value="dtcs">DTCs</option>
+    <option value="repair">Guided repair</option>
+    <option value="tests">Test automation</option>
+    <option value="calibration">Calibration</option>
+    <option value="firmware">Firmware</option>
+    <option value="analysis">Fault analysis</option>
+    <option value="requirements">Requirements</option>
+    <option value="metrics">Session metrics</option>
+    <option value="logs">Event logs</option>
+  </select>
+  <button type="button" id="restoreWorkspace">Restore layout</button>
+  <button type="button" id="workspaceFullscreen">Full screen</button>
+</div>
+<div class="layout" id="workspace" data-focus="all">
+  <aside id="systemsPanel">
+    <p class="group-label">Zones</p>
+    <div class="inset list" id="zones"></div>
+    <p class="group-label">Tools</p>
+    <div class="inset list" id="nav"></div>
+    <p class="group-label">Vehicle</p>
+    <div class="inset profile">
+      <p>Concept EV · simulated systems</p>
+      <p>Firmware 1.4.2</p>
+      <p>Virtual CAN / DoIP</p>
+    </div>
+  </aside>
+  <main>
+    <section class="inset metrics" data-surface="vehicle" aria-label="Vehicle status">
+      <div class="metric"><span>Health index</span><b id="health">100%</b></div>
+      <div class="metric"><span>Modules online</span><b id="online">12/12</b></div>
+      <div class="metric"><span>Active DTCs</span><b id="count">0</b></div>
+      <div class="metric"><span>Vehicle speed</span><b id="speed">0 km/h</b></div>
+    </section>
+    <section class="inset drivebar" data-surface="vehicle" aria-label="Drive and ADAS">
+      <div class="segmented" id="gear" role="group" aria-label="Gear">
+        <button type="button" data-gear="park" class="active">Park</button>
+        <button type="button" data-gear="drive">Drive</button>
+      </div>
+      <div class="switch-row"><span>Lane detection</span><button type="button" id="laneToggle" class="switch" role="switch" aria-checked="true" aria-label="Lane detection"></button></div>
+      <p id="adasStatus" class="ok">ADAS ready · engage Drive</p>
+    </section>
+    <section class="viewer" data-surface="vehicle">
+      <div class="viewer-bar">
+        <div class="segmented" role="group" aria-label="Camera">
+          <button type="button" data-view="iso" class="active">3D</button>
+          <button type="button" data-view="top">Top</button>
+          <button type="button" data-view="side">Side</button>
+          <button type="button" data-view="front">Front</button>
+          <button type="button" data-view="road">Road</button>
+        </div>
+        <p class="caption" id="viewCaption">Select a zone to place its pin.</p>
+        <div class="iconrow">
+          <button type="button" class="iconbtn" id="xray" aria-pressed="false" title="X-ray" aria-label="X-ray"><svg viewBox="0 0 24 24"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg></button>
+          <button type="button" class="iconbtn" id="labels" aria-pressed="true" title="Reticle" aria-label="Reticle"><svg viewBox="0 0 24 24"><path d="M12 21s7-6 7-11a7 7 0 1 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2"/></svg></button>
+          <button type="button" class="iconbtn" id="zoneText" aria-pressed="true" title="Label" aria-label="Label"><svg viewBox="0 0 24 24"><path d="M4 12V5h7l8 8-7 7z"/><circle cx="9" cy="9" r="1.2"/></svg></button>
+          <button type="button" class="iconbtn" id="resetview" title="Reset view" aria-label="Reset view"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 1.5-4.7"/><path d="M4 5v5h5"/></svg></button>
+          <button type="button" class="iconbtn" id="focus" title="Focus ECU" aria-label="Focus ECU"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg></button>
+          <button type="button" class="iconbtn" id="fullscreen" title="Expand" aria-label="Expand viewer"><svg viewBox="0 0 24 24"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg></button>
+        </div>
+      </div>
+      <div class="viewport">
+        <div id="stage" class="stage"></div>
+        <div id="status">Initializing 3D viewport…</div>
+      </div>
+    </section>
+    <section class="inset scenario" data-surface="vehicle">
+      <div class="scenario-copy"><strong>Simulation scenarios</strong><small>Writes faults onto the virtual vehicle.</small></div>
+      <select id="scenario" aria-label="Simulation scenario">
+        <option>12 V power instability</option>
+        <option>Network interruption</option>
+        <option>Cooling degradation</option>
+        <option>Sensor discrepancy</option>
+      </select>
+      <button type="button" id="runScenario" class="primary">Run scenario</button>
+      <button type="button" id="resetScenario" class="fill">Reset vehicle</button>
+    </section>
+    <div class="chips" id="tabs" data-surface="tools" role="tablist" aria-label="Engineering tools"></div>
+    <section class="inset content" id="content" data-surface="tools"></section>
+  </main>
+  <aside class="right" id="inspectorPanel">
+    <p class="group-label">Vehicle controls</p>
+    <section class="inset pane">
+      <div class="segmented" role="group" aria-label="Control set" style="margin:12px">
+        <button type="button" id="bodyTab" class="active">Controls</button>
+        <button type="button" id="appearanceTab">Appearance</button>
+      </div>
+      <div id="bodyPane">
+        <p class="group-label">Body</p>
+        <div class="actgrid" id="closures"></div>
+        <p class="group-label">Lighting</p>
+        <div class="actgrid" id="lighting"></div>
+      </div>
+      <div id="appearancePane" hidden>
+        <p class="group-label">Exterior paint</p>
+        <div class="swatches" id="paints"></div>
+        <div class="switch-row"><span>Dark appearance</span><button type="button" id="theme2" class="switch" role="switch" aria-checked="false" aria-label="Dark appearance"></button></div>
+        <div class="switch-row"><span>Floor grid</span><button type="button" id="gridToggle" class="switch" role="switch" aria-checked="false" aria-label="Floor grid"></button></div>
+      </div>
+      <button type="button" id="bodyReset" class="fill">Reset controls</button>
+      <small id="bodyStatus" role="status">Waiting for vehicle model…</small>
+    </section>
+    <p class="group-label">Inspector</p>
+    <section class="inset">
+      <h2 class="inspector-title" id="moduleTitle">Select a zone</h2>
+      <small id="moduleSub">No module selected</small>
+      <div id="details"></div>
+    </section>
+    <p class="group-label">Live signal</p>
+    <section class="inset chart-wrap"><canvas class="chart" id="chart" width="540" height="220"></canvas></section>
+    <p class="group-label">Fault injection</p>
+    <section class="inset stack">
+      <select id="fault" aria-label="Fault to inject" style="margin-top:12px">
+        <option>Supply undervoltage</option>
+        <option>Communication timeout</option>
+        <option>Sensor plausibility</option>
+        <option>Thermal overload</option>
+        <option>Firmware mismatch</option>
+      </select>
+      <div class="actions">
+        <button type="button" class="primary" id="inject">Inject fault</button>
+        <button type="button" class="fill" id="clear">Clear fault</button>
+      </div>
+    </section>
+    <p class="group-label">Simulation events</p>
+    <section class="inset" id="events"></section>
+  </aside>
+</div>
+<nav class="tabbar" id="tabbar" aria-label="Sections">
+  <button type="button" data-focus="vehicle"><svg viewBox="0 0 24 24"><path d="M4 15h16l-1.5-5H6z"/><circle cx="7.5" cy="17.5" r="1.5"/><circle cx="16.5" cy="17.5" r="1.5"/></svg>Vehicle</button>
+  <button type="button" data-focus="systems"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></svg>Systems</button>
+  <button type="button" data-focus="inspector"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16"/><path d="M8 15l3-4 3 2 4-6"/></svg>Inspector</button>
+  <button type="button" data-focus="tools"><svg viewBox="0 0 24 24"><path d="M14 7l3-3 3 3-3 3"/><path d="M14.5 6.5L4 17v3h3L17.5 9.5"/></svg>Tools</button>
+</nav>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script>
-const modules=[['Front ADAS','Camera / radar',0,.66,.43,'Sensor quality','%'],['Steering','EPS',0,.35,.32,'Supply voltage','V'],['Front brakes','ABS / ESC',-.35,.24,.30,'Pressure','bar'],['Front drive','Inverter / motor',.23,.28,.27,'Temperature','°C'],['Battery','BMS',0,.19,0,'Pack voltage','V'],['Cabin','IVI / cluster',0,.75,.08,'CPU load','%'],['Gateway','Central gateway',-.22,.49,.02,'Bus load','%'],['Connectivity','TCU / GNSS',.24,.78,-.10,'RSRP','dBm'],['Thermal','Cooling controller',.30,.28,-.18,'Temperature','°C'],['Rear drive','Motor controller',0,.28,-.35,'Temperature','°C'],['Rear brakes','Brake controller',-.35,.24,-.35,'Pressure','bar'],['Body','BCM / lighting',.30,.55,-.40,'Supply voltage','V']].map((a,i)=>({id:i,name:a[0],ecu:a[1],pos:a.slice(2,5),signal:a[5],unit:a[6],fault:null,value:0,history:[]}));
-let selected=0,zoneSelected=false,tab='Overview',paused=false,events=[],tests=[],repairs=0;const $=id=>document.getElementById(id);const tabs=['Overview','DTCs','Live signals','Guided repair','Test automation','Calibration','Firmware','Fault analysis','Requirements','Session metrics','Event logs'];const m=()=>modules[selected];function log(s){events.unshift({time:new Date().toLocaleTimeString(),s});events=events.slice(0,100)}function choose(i){zoneSelected=true;selected=i;render();window.updateMarkers?.()}window.choose=choose;function switchTab(t){tab=t;render();document.getElementById('content').scrollIntoView({block:'nearest'})}function btn(t,fn){const b=document.createElement('button');b.textContent=t;b.onclick=fn;return b}function nav(){ $('zones').replaceChildren(...modules.map(x=>{let b=btn((x.fault?'● ':'○ ')+x.name,()=>choose(x.id));b.className=zoneSelected&&x.id===selected?'active':x.fault?'bad':'';return b}));$('tabs').replaceChildren(...tabs.slice(0,6).map(t=>{let b=btn(t,()=>switchTab(t));b.className=tab===t?'active':'';return b}));$('nav').replaceChildren(...tabs.slice(6).map(t=>{let b=btn(t,()=>switchTab(t));b.className=tab===t?'active':'';return b}))}function dtc(x){return 'SIM-'+String(x.id+1).padStart(2,'0')+'-'+(x.fault?.code||'00')}function table(headers,rows){return '<table><thead><tr>'+headers.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>'}function action(label,fn){$('content').appendChild(btn(label,fn))}function render(){nav();let x=m(),bad=modules.filter(x=>x.fault);$('health').textContent=Math.max(0,100-bad.length*8)+'%';$('count').textContent=bad.length;$('online').textContent=(12-modules.filter(x=>x.fault?.name==='Communication timeout').length)+'/12';$('moduleTitle').textContent=zoneSelected?x.name:'Select a zone';$('moduleSub').textContent=zoneSelected?x.ecu+' · ECU '+String(x.id+1).padStart(2,'0'):'No module selected';$('details').innerHTML=`<div class="line"><span>Status</span><b class="${x.fault?'bad':'ok'}">${x.fault?'Fault active':'Healthy'}</b></div><div class="line"><span>Firmware</span><span>${x.fw||'1.4.2'}</span></div><div class="line"><span>Transport</span><span>Virtual CAN FD</span></div><div class="line"><span>Signal</span><span id="value">${x.value.toFixed(1)} ${x.unit}</span></div><div class="line"><span>DTC</span><span>${x.fault?dtc(x):'None'}</span></div>`;$('details').hidden=!zoneSelected;$('chart').hidden=!zoneSelected;$('inject').disabled=!zoneSelected;$('clear').disabled=!zoneSelected;$('fault').disabled=!zoneSelected;$('events').innerHTML=events.slice(0,5).map(e=>`<div class="line"><small>${e.time}</small><span>${e.s}</span></div>`).join('')||'<small>No events yet.</small>';let c=$('content');c.innerHTML='<h2>'+tab+'</h2>';if(tab==='Overview')c.innerHTML+=table(['Module','Controller','Health'],modules.map(y=>[y.name,y.ecu,y.fault?'<span class="bad">'+y.fault.name+'</span>':'<span class="ok">Normal</span>']));if(tab==='DTCs')c.innerHTML+=bad.length?table(['DTC','Module','Fault','Freeze frame'],bad.map(y=>[dtc(y),y.name,y.fault.name,y.fault.value+' '+y.unit+' @ '+y.fault.time])):'<p>No active diagnostic trouble codes.</p>';if(tab==='Live signals')c.innerHTML+=table(['Module','Signal','Current'],modules.map(y=>[y.name,y.signal,`<span id="sig${y.id}">${y.value.toFixed(1)} ${y.unit}</span>`]));if(!zoneSelected&&['Guided repair','Test automation','Calibration','Firmware','Fault analysis'].includes(tab)){c.innerHTML+='<p>Select a diagnostic zone to continue.</p>';return}if(tab==='Guided repair'){c.innerHTML+=`<p>${x.name} · ${x.fault?.name||'No active fault'}</p><ol><li>Confirm vehicle stationary and service authorization.</li><li>Review captured DTC and freeze frame.</li><li>${x.fault?.name==='Communication timeout'?'Inspect network connectivity and ECU power.':x.fault?.name==='Thermal overload'?'Review cooling and temperature sensor evidence.':'Inspect supply, wiring and relevant sensor measurements.'}</li><li>Run simulated verification test.</li><li>Record repair and verify fault absence.</li></ol>`;action('Simulate repair & verify',()=>{if(x.fault){x.fault=null;repairs++;log(x.name+': simulated repair verified');render();window.updateMarkers?.()}})}if(tab==='Test automation'){c.innerHTML+=table(['Test','Module','Result'],tests.map(t=>[t.name,t.module,t.result]));action('Run read-only health test',()=>{tests.unshift({name:'Simulated fault-state check',module:x.name,result:x.fault?'FAIL':'PASS'});log(x.name+': test completed');render()})}if(tab==='Calibration'){c.innerHTML+='<p>Virtual service routine only. Stationary vehicle and healthy module required.</p>';action('Run simulated calibration',()=>{log(x.name+(x.fault?': calibration blocked by fault':': calibration completed'));render()})}if(tab==='Firmware'){c.innerHTML+='<p>Virtual firmware package 1.4.3 · No physical ECU connection.</p>';action('Simulate firmware update',()=>{if(!x.fault){x.fw='1.4.3';log(x.name+': virtual update completed')}else log(x.name+': update blocked');render()})}if(tab==='Fault analysis')c.innerHTML+=`<p><b>Rule-based fault isolation</b> · ${x.name}</p><p>${x.fault?'Observed '+x.fault.name+'. Hypothesis: '+({'Supply undervoltage':'power supply or ground connection','Communication timeout':'network or ECU power interruption','Sensor plausibility':'sensor or wiring discrepancy','Thermal overload':'cooling or load issue','Firmware mismatch':'configuration incompatibility'}[x.fault.name])+'. Confirm with approved tests before replacement.':'No fault evidence in the current simulated state.'}</p><small>Deterministic demo; no external AI model connected.</small>`;if(tab==='Requirements')c.innerHTML+=table(['Requirement','Monitor','Verification'],modules.map(y=>['REQ-'+(y.id+1),y.name+' health monitor',tests.some(t=>t.module===y.name&&t.result==='PASS')?'Fault-state check passed':'Not verified']));if(tab==='Session metrics')c.innerHTML+=`<p>Current simulation session · no fleet connection</p>${table(['Metric','Value'],[['Active faults',bad.length],['Verified simulated repairs',repairs],['Executed tests',tests.length],['Test failures',tests.filter(t=>t.result==='FAIL').length]])}`;if(tab==='Event logs'){c.innerHTML+=table(['Time','Event'],events.map(e=>[e.time,e.s]));action('Export JSON evidence',()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({modules,events,tests},null,2)],{type:'application/json'}));a.download='diagnostic-evidence.json';a.click();URL.revokeObjectURL(a.href)})}}$('inject').onclick=()=>{let x=m();x.fault={name:$('fault').value,code:$('fault').selectedIndex+1,value:x.value.toFixed(1),time:new Date().toLocaleTimeString()};log(x.name+': '+x.fault.name);render();window.updateMarkers?.()};$('clear').onclick=()=>{m().fault=null;log(m().name+': simulated DTC cleared');render();window.updateMarkers?.()};$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'Resume telemetry':'Pause telemetry'};function tick(){if(paused)return;modules.forEach(x=>{let base=({'V':x.id===4?400:13.5,'°C':48,'%':42,'bar':0,'dBm':-82})[x.unit];if(x.fault?.name==='Supply undervoltage'&&x.unit==='V')base*=.65;if(x.fault?.name==='Thermal overload'&&x.unit==='°C')base=105;x.value=base+(Math.random()-.5)*(x.unit==='V'?.4:2);x.history.push(x.value);if(x.history.length>70)x.history.shift();let el=$('sig'+x.id);if(el)el.textContent=x.value.toFixed(1)+' '+x.unit});$('value').textContent=m().value.toFixed(1)+' '+m().unit;let c=$('chart'),g=c.getContext('2d'),a=m().history;g.clearRect(0,0,c.width,c.height);g.strokeStyle=document.body.dataset.theme==='dark'?'#263d49':'#dce4e9';for(let i=0;i<5;i++){g.beginPath();g.moveTo(0,i*50+10);g.lineTo(c.width,i*50+10);g.stroke()}let lo=Math.min(...a)-1,hi=Math.max(...a)+1;g.strokeStyle=document.body.dataset.theme==='dark'?'#22d9f3':'#1769d2';g.lineWidth=3;g.beginPath();a.forEach((v,i)=>{let X=i*c.width/69,Y=200-(v-lo)/(hi-lo)*180;i?g.lineTo(X,Y):g.moveTo(X,Y)});g.stroke()}$('runScenario').onclick=()=>{const cases=[[[1,0],[11,0],[6,1]],[[6,1],[7,1],[5,1]],[[8,3],[3,3],[9,3]],[[0,2],[1,2]]];const names=['Supply undervoltage','Communication timeout','Sensor plausibility','Thermal overload','Firmware mismatch'];for(const [i,k] of cases[$('scenario').selectedIndex]){let x=modules[i];x.fault={name:names[k],code:k+1,value:x.value.toFixed(1),time:new Date().toLocaleTimeString()}}log('Scenario: '+$('scenario').value);choose(cases[$('scenario').selectedIndex][0][0]);switchTab('DTCs')};$('resetScenario').onclick=()=>{modules.forEach(x=>x.fault=null);log('Vehicle simulation reset');render();window.updateMarkers?.()};$('fullscreen').onclick=()=>{let v=document.querySelector('.viewer');if(document.fullscreenElement)document.exitFullscreen();else v.requestFullscreen?.()};window.modules=modules;window.selectedModule=()=>selected;window.zoneSelected=()=>zoneSelected;window.clearZone=()=>{zoneSelected=false;render();window.updateMarkers?.()};render();tick();setInterval(tick,700);
+window.ICON = {
+  chevron: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
+  doorL: '<svg viewBox="0 0 24 24"><path d="M5 4h6v16H5z"/><path d="M11 8h6l2 4-2 4h-6"/></svg>',
+  doorR: '<svg viewBox="0 0 24 24"><path d="M13 4h6v16h-6z"/><path d="M13 8H7L5 12l2 4h6"/></svg>',
+  hood: '<svg viewBox="0 0 24 24"><path d="M3 16h18"/><path d="M6 16l2-7h8l2 7"/></svg>',
+  trunk: '<svg viewBox="0 0 24 24"><path d="M4 10h16v8H4z"/><path d="M8 10V7h8v3"/></svg>',
+  lock: '<svg viewBox="0 0 24 24"><path d="M8 11V8a4 4 0 0 1 8 0v3"/><rect x="6" y="11" width="12" height="9" rx="2"/></svg>',
+  wiper: '<svg viewBox="0 0 24 24"><path d="M12 19V7"/><path d="M4 19c3-7 13-7 16 0"/></svg>',
+  head: '<svg viewBox="0 0 24 24"><path d="M4 12h5"/><path d="M13 8a4 4 0 0 1 0 8"/><path d="M17 6a8 8 0 0 1 0 12"/></svg>',
+  tail: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 4v3M12 17v3M4 12h3M17 12h3"/></svg>',
+  brake: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 9v4M12 16h.01"/></svg>',
+  left: '<svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>',
+  right: '<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>',
+  hazard: '<svg viewBox="0 0 24 24"><path d="M12 4l8 15H4z"/><path d="M12 10v4M12 17h.01"/></svg>',
+  reverse: '<svg viewBox="0 0 24 24"><path d="M9 7v10M9 12h8"/><path d="M13 8l4 4-4 4"/></svg>',
+  aero: '<svg viewBox="0 0 24 24"><path d="M3 16c4-7 14-7 18 0"/><path d="M7 16c2.5-4 7.5-4 10 0"/></svg>'
+};
+const modules = [['Front ADAS','Camera / radar',0,.66,.43,'Sensor quality','%'],['Steering','EPS',0,.35,.32,'Supply voltage','V'],['Front brakes','ABS / ESC',-.35,.24,.30,'Pressure','bar'],['Front drive','Inverter / motor',.23,.28,.27,'Temperature','°C'],['Battery','BMS',0,.19,0,'Pack voltage','V'],['Cabin','IVI / cluster',0,.75,.08,'CPU load','%'],['Gateway','Central gateway',-.22,.49,.02,'Bus load','%'],['Connectivity','TCU / GNSS',.24,.78,-.10,'RSRP','dBm'],['Thermal','Cooling controller',.30,.28,-.18,'Temperature','°C'],['Rear drive','Motor controller',0,.28,-.35,'Temperature','°C'],['Rear brakes','Brake controller',-.35,.24,-.35,'Pressure','bar'],['Body','BCM / lighting',.30,.55,-.40,'Supply voltage','V']].map((a,i)=>({id:i,name:a[0],ecu:a[1],pos:a.slice(2,5),signal:a[5],unit:a[6],fault:null,value:0,history:[],fw:'1.4.2'}));
+let selected = 0, zoneSelected = false, tab = 'Overview', paused = false, events = [], tests = [], repairs = 0, gear = 'park', laneOn = true;
+const $ = id => document.getElementById(id);
+const tabs = ['Overview','DTCs','Live signals','Guided repair','Test automation','Calibration','Firmware','Fault analysis','Requirements','Session metrics','Event logs'];
+const toolFocus = {'Live signals':'signals','DTCs':'dtcs','Guided repair':'repair','Test automation':'tests','Calibration':'calibration','Firmware':'firmware','Fault analysis':'analysis','Requirements':'requirements','Session metrics':'metrics','Event logs':'logs'};
+const m = () => modules[selected];
+function paintEvents() {
+  const box = $('events');
+  if (!box) return;
+  box.innerHTML = events.slice(0, 6).map(e => '<div class="line"><small>' + e.time + '</small><span>' + e.s + '</span></div>').join('') || '<div class="line"><span>No events yet.</span></div>';
+}
+function log(s) {
+  events.unshift({time: new Date().toLocaleTimeString(), s});
+  events = events.slice(0, 100);
+  paintEvents();
+  const t = $('toast');
+  if (!t) return;
+  t.textContent = s;
+  t.classList.add('show');
+  clearTimeout(log._t);
+  log._t = setTimeout(() => t.classList.remove('show'), 2400);
+}
+window.logEvent = log;
+function choose(i) { zoneSelected = true; selected = i; render(); window.updateMarkers?.(); }
+window.choose = choose;
+function switchTab(t) { tab = t; render(); $('content').scrollIntoView({block:'nearest'}); }
+function rowButton(title, subtitle, fn) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'row';
+  const dot = document.createElement('i');
+  dot.className = 'dot';
+  const copy = document.createElement('span');
+  copy.className = 'row-copy';
+  const strong = document.createElement('strong');
+  strong.textContent = title;
+  copy.append(strong);
+  if (subtitle) {
+    const small = document.createElement('small');
+    small.textContent = subtitle;
+    copy.append(small);
+  }
+  b.append(dot, copy);
+  b.insertAdjacentHTML('beforeend', window.ICON.chevron);
+  b.onclick = fn;
+  return b;
+}
+function nav() {
+  $('zones').replaceChildren(...modules.map(x => {
+    const b = rowButton(x.name, x.ecu, () => choose(x.id));
+    b.classList.toggle('active', zoneSelected && x.id === selected);
+    b.classList.toggle('bad', !!x.fault);
+    return b;
+  }));
+  $('tabs').replaceChildren(...tabs.slice(0, 6).map(t => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = t;
+    b.dataset.tool = t;
+    b.className = tab === t ? 'active' : '';
+    b.setAttribute('role', 'tab');
+    b.setAttribute('aria-selected', String(tab === t));
+    b.onclick = () => switchTab(t);
+    return b;
+  }));
+  $('nav').replaceChildren(...tabs.slice(6).map(t => {
+    const b = rowButton(t, '', () => switchTab(t));
+    b.dataset.tool = t;
+    b.classList.toggle('active', tab === t);
+    return b;
+  }));
+}
+function dtc(x) { return 'SIM-' + String(x.id + 1).padStart(2, '0') + '-' + (x.fault?.code || '00'); }
+function table(headers, rows) {
+  return '<table><thead><tr>' + headers.map(x => '<th>' + x + '</th>').join('') + '</tr></thead><tbody>' + rows.map(r => {
+    const cells = Array.isArray(r) ? r : r.cells;
+    const id = Array.isArray(r) ? '' : ' data-id="' + r.id + '" tabindex="0"';
+    return '<tr' + id + '>' + cells.map(x => '<td>' + x + '</td>').join('') + '</tr>';
+  }).join('') + '</tbody></table>';
+}
+function action(label, fn) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'primary';
+  b.textContent = label;
+  b.onclick = fn;
+  $('content').appendChild(b);
+}
+function render() {
+  nav();
+  const x = m();
+  const bad = modules.filter(y => y.fault);
+  const health = Math.max(0, 100 - bad.length * 8);
+  $('health').textContent = health + '%';
+  $('health').className = health < 80 ? 'warn' : 'ok';
+  $('count').textContent = bad.length;
+  $('count').className = bad.length ? 'bad' : '';
+  $('online').textContent = (12 - modules.filter(y => y.fault?.name === 'Communication timeout').length) + '/12';
+  $('moduleTitle').textContent = zoneSelected ? x.name : 'Select a zone';
+  $('moduleSub').textContent = zoneSelected ? x.ecu + ' · ECU ' + String(x.id + 1).padStart(2, '0') : 'No module selected';
+  const cap = $('viewCaption');
+  if (cap) cap.textContent = zoneSelected ? x.name + ' · ' + x.ecu : 'Select a zone to place its pin.';
+  $('details').innerHTML = '<div class="line"><span>Status</span><b class="' + (x.fault ? 'bad' : 'ok') + '">' + (x.fault ? 'Fault active' : 'Healthy') + '</b></div><div class="line"><span>Firmware</span><span>' + (x.fw || '1.4.2') + '</span></div><div class="line"><span>Transport</span><span>Virtual CAN FD</span></div><div class="line"><span>Signal</span><span id="value">' + x.value.toFixed(1) + ' ' + x.unit + '</span></div><div class="line"><span>DTC</span><span>' + (x.fault ? dtc(x) : 'None') + '</span></div>';
+  $('details').hidden = !zoneSelected;
+  $('chart').hidden = !zoneSelected;
+  paintEvents();
+  const c = $('content');
+  c.innerHTML = '<h2>' + tab + '</h2>';
+  if (tab === 'Overview') c.innerHTML += table(['Module','Controller','Health'], modules.map(y => ({id:y.id, cells:[y.name, y.ecu, y.fault ? '<span class="bad">' + y.fault.name + '</span>' : '<span class="ok">Normal</span>']})));
+  if (tab === 'DTCs') c.innerHTML += bad.length ? table(['DTC','Module','Fault','Freeze frame'], bad.map(y => ({id:y.id, cells:[dtc(y), y.name, y.fault.name, y.fault.value + ' ' + y.unit + ' @ ' + y.fault.time]}))) : '<p>No active diagnostic trouble codes.</p>';
+  if (tab === 'Live signals') c.innerHTML += table(['Module','Signal','Current'], modules.map(y => ({id:y.id, cells:[y.name, y.signal, '<span id="sig' + y.id + '">' + y.value.toFixed(1) + ' ' + y.unit + '</span>']})));
+  const needsZone = ['Guided repair','Test automation','Calibration','Firmware','Fault analysis'].includes(tab);
+  if (!zoneSelected && needsZone) {
+    c.innerHTML += '<p>Select a zone from the list or the vehicle, then continue.</p>';
+    action('Select ' + modules[0].name, () => choose(0));
+    return;
+  }
+  if (tab === 'Guided repair') {
+    c.innerHTML += '<p>' + x.name + ' · ' + (x.fault?.name || 'No active fault') + '</p><ol><li>Confirm the vehicle is stationary and service is authorized.</li><li>Review the captured DTC and freeze frame.</li><li>' + (x.fault?.name === 'Communication timeout' ? 'Inspect network connectivity and ECU power.' : x.fault?.name === 'Thermal overload' ? 'Review cooling and temperature evidence.' : 'Inspect supply, wiring, and the related sensor.') + '</li><li>Run the simulated verification.</li><li>Record the repair and confirm the fault is gone.</li></ol>';
+    action(x.fault ? 'Simulate repair and verify' : 'Verify healthy module', () => {
+      if (x.fault) { x.fault = null; repairs++; log(x.name + ': simulated repair verified'); }
+      else log(x.name + ': verification passed, no fault stored');
+      render(); window.updateMarkers?.();
+    });
+  }
+  if (tab === 'Test automation') {
+    c.innerHTML += tests.length ? table(['Test','Module','Result'], tests.map(t => [t.name, t.module, t.result === 'FAIL' ? '<span class="bad">FAIL</span>' : '<span class="ok">PASS</span>'])) : '<p>No tests in this session.</p>';
+    action('Run read-only health test', () => { tests.unshift({name:'Simulated fault-state check', module:x.name, result:x.fault ? 'FAIL' : 'PASS'}); log(x.name + ': test ' + (x.fault ? 'failed' : 'passed')); render(); });
+  }
+  if (tab === 'Calibration') {
+    c.innerHTML += '<p>Virtual service routine. The simulated vehicle must be stationary and the module healthy.</p>';
+    action('Run simulated calibration', () => { log(x.name + (x.fault ? ': calibration blocked by ' + x.fault.name : ': calibration completed')); render(); });
+  }
+  if (tab === 'Firmware') {
+    c.innerHTML += '<p>Virtual package 1.4.3. This session has no physical ECU connection. Current image ' + (x.fw || '1.4.2') + '.</p>';
+    action('Simulate firmware update', () => { if (!x.fault) { x.fw = '1.4.3'; log(x.name + ': virtual update completed'); } else log(x.name + ': update blocked by ' + x.fault.name); render(); });
+  }
+  if (tab === 'Fault analysis') c.innerHTML += '<p><b>Rule-based isolation</b> · ' + x.name + '</p><p>' + (x.fault ? 'Observed ' + x.fault.name + '. Hypothesis: ' + ({'Supply undervoltage':'power supply or ground connection','Communication timeout':'network or ECU power interruption','Sensor plausibility':'sensor or wiring discrepancy','Thermal overload':'cooling or load issue','Firmware mismatch':'configuration incompatibility'}[x.fault.name]) + '. Confirm with the approved test before replacement.' : 'No fault evidence in the current simulated state.') + '</p><p>Deterministic demo. No external model is connected.</p>';
+  if (tab === 'Requirements') c.innerHTML += table(['Requirement','Monitor','Verification'], modules.map(y => ({id:y.id, cells:['REQ-' + (y.id + 1), y.name + ' health monitor', tests.some(t => t.module === y.name && t.result === 'PASS') ? '<span class="ok">Fault-state check passed</span>' : 'Not verified']})));
+  if (tab === 'Session metrics') c.innerHTML += '<p>This simulation session. No fleet connection.</p>' + table(['Metric','Value'], [['Active faults', bad.length], ['Verified simulated repairs', repairs], ['Executed tests', tests.length], ['Test failures', tests.filter(t => t.result === 'FAIL').length]]);
+  if (tab === 'Event logs') {
+    c.innerHTML += events.length ? table(['Time','Event'], events.map(e => [e.time, e.s])) : '<p>No events yet. Run a scenario or inject a fault.</p>';
+    action('Export JSON evidence', () => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify({vehicle:'SIM-001', modules, events, tests, repairs}, null, 2)], {type:'application/json'}));
+      a.download = 'diagnostic-evidence.json';
+      a.click();
+      URL.revokeObjectURL(a.href);
+      log('Evidence exported');
+    });
+  }
+}
+function needZone() {
+  if (zoneSelected) return true;
+  log('Select a vehicle zone first.');
+  return false;
+}
+$('inject').onclick = () => {
+  if (!needZone()) return;
+  const x = m();
+  x.fault = {name:$('fault').value, code:$('fault').selectedIndex + 1, value:x.value.toFixed(1), time:new Date().toLocaleTimeString()};
+  log(x.name + ': ' + x.fault.name);
+  render(); window.updateMarkers?.();
+};
+$('clear').onclick = () => {
+  if (!needZone()) return;
+  const had = !!m().fault;
+  m().fault = null;
+  log(m().name + (had ? ': simulated DTC cleared' : ': no fault to clear'));
+  render(); window.updateMarkers?.();
+};
+$('pause').onclick = () => {
+  paused = !paused;
+  $('pause').textContent = paused ? 'Resume' : 'Pause';
+  $('pause').setAttribute('aria-pressed', String(paused));
+  log(paused ? 'Telemetry paused' : 'Telemetry resumed');
+};
+$('content').addEventListener('click', e => {
+  const tr = e.target.closest('tr[data-id]');
+  if (tr) choose(+tr.dataset.id);
+});
+$('content').addEventListener('keydown', e => {
+  if (e.key === 'Enter') {
+    const tr = e.target.closest('tr[data-id]');
+    if (tr) choose(+tr.dataset.id);
+  }
+});
+document.querySelectorAll('#gear button').forEach(b => {
+  b.onclick = () => {
+    gear = b.dataset.gear;
+    document.querySelectorAll('#gear button').forEach(x => x.classList.toggle('active', x === b));
+    log(gear === 'drive' ? 'Drive engaged' : 'Park engaged');
+  };
+});
+$('laneToggle').onclick = () => {
+  laneOn = !laneOn;
+  $('laneToggle').setAttribute('aria-checked', String(laneOn));
+  log(laneOn ? 'Lane detection on' : 'Lane detection off');
+};
+window.simCommand = () => ({
+  gear, laneOn, paused,
+  brake: !!window.readBody?.().brake,
+  faults: {
+    drive: modules.some(x => x.fault && (x.id === 3 || x.id === 4)),
+    steer: !!modules[1].fault,
+    adas: !!modules[0].fault
+  }
+});
+window.paintAdas = s => {
+  const el = $('adasStatus');
+  if (!el || !s) return;
+  let text = 'ADAS ready · engage Drive';
+  let cls = 'ok';
+  if (!s.laneOn) { text = 'Lane detection off'; cls = ''; }
+  else if (s.lost) { text = 'Lane detection lost · ADAS fault'; cls = 'bad'; }
+  else if (s.gear === 'drive' && s.blocked) { text = 'Drive inhibited · motor or battery fault'; cls = 'bad'; }
+  else if (s.gear !== 'drive') { text = 'ADAS ready · lanes armed'; cls = 'ok'; }
+  else if (s.depart) { text = 'Lane departure · lead ' + Math.round(s.lead) + ' m'; cls = 'warn'; }
+  else { text = 'Lanes locked · lead ' + Math.round(s.lead) + ' m'; cls = 'ok'; }
+  el.textContent = text;
+  el.className = cls;
+};
+function tick() {
+  const motion = window.driveState;
+  if (motion) $('speed').textContent = Math.round(motion.speed) + ' km/h';
+  if (paused) return;
+  modules.forEach(x => {
+    let base = ({'V': x.id === 4 ? 400 : 13.5, '°C': 48, '%': 42, 'bar': x.id === 2 || x.id === 10 ? 0 : 1, 'dBm': -82})[x.unit];
+    if (x.id === 0) base = !laneOn ? 40 : x.fault ? 28 : gear === 'drive' ? 97 : 92;
+    if (x.fault?.name === 'Supply undervoltage' && x.unit === 'V') base *= 0.65;
+    if (x.fault?.name === 'Thermal overload' && x.unit === '°C') base = 105;
+    if (x.fault?.name === 'Sensor plausibility') base *= 1.35;
+    x.value = base + (Math.random() - 0.5) * (x.unit === 'V' ? 0.4 : 2);
+    x.history.push(x.value);
+    if (x.history.length > 70) x.history.shift();
+    const el = $('sig' + x.id);
+    if (el) el.textContent = x.value.toFixed(1) + ' ' + x.unit;
+  });
+  const valueEl = $('value');
+  if (valueEl) valueEl.textContent = m().value.toFixed(1) + ' ' + m().unit;
+  const canvas = $('chart');
+  if (!zoneSelected || canvas.hidden) return;
+  const g = canvas.getContext('2d');
+  const a = m().history;
+  const w = canvas.width, h = canvas.height;
+  g.clearRect(0, 0, w, h);
+  const dark = document.body.dataset.theme === 'dark';
+  g.strokeStyle = dark ? 'rgba(235,235,245,0.16)' : 'rgba(60,60,67,0.12)';
+  for (let i = 0; i < 4; i++) { g.beginPath(); g.moveTo(0, 20 + i * 48); g.lineTo(w, 20 + i * 48); g.stroke(); }
+  if (a.length < 2) return;
+  const lo = Math.min(...a) - 1, hi = Math.max(...a) + 1;
+  g.strokeStyle = getComputedStyle(document.body).getPropertyValue('--blue').trim() || '#0057c2';
+  g.lineWidth = 2.5;
+  g.beginPath();
+  a.forEach((v, i) => {
+    const X = i * w / 69, Y = h - 16 - (v - lo) / (hi - lo) * (h - 32);
+    i ? g.lineTo(X, Y) : g.moveTo(X, Y);
+  });
+  g.stroke();
+}
+$('runScenario').onclick = () => {
+  const cases = [[[1,0],[11,0],[6,1]], [[6,1],[7,1],[5,1]], [[8,3],[3,3],[9,3]], [[0,2],[1,2]]];
+  const names = ['Supply undervoltage','Communication timeout','Sensor plausibility','Thermal overload','Firmware mismatch'];
+  for (const [i, k] of cases[$('scenario').selectedIndex]) {
+    const x = modules[i];
+    x.fault = {name:names[k], code:k + 1, value:x.value.toFixed(1), time:new Date().toLocaleTimeString()};
+  }
+  log('Scenario: ' + $('scenario').value);
+  choose(cases[$('scenario').selectedIndex][0][0]);
+  switchTab('DTCs');
+};
+$('resetScenario').onclick = () => {
+  modules.forEach(x => x.fault = null);
+  log('Vehicle simulation reset');
+  render();
+  window.updateMarkers?.();
+};
+$('fullscreen').onclick = () => {
+  const v = document.querySelector('.viewer');
+  if (document.fullscreenElement) document.exitFullscreen();
+  else v.requestFullscreen?.();
+};
+window.modules = modules;
+window.selectedModule = () => selected;
+window.zoneSelected = () => zoneSelected;
+window.clearZone = () => { zoneSelected = false; render(); window.updateMarkers?.(); };
+render();
+tick();
+setInterval(tick, 700);
 </script>
 <script type="module">
 try {
-const [THREE,{OrbitControls},{GLTFLoader},{RoomEnvironment}]=await Promise.all([import('three'),import('three/addons/controls/OrbitControls.js'),import('three/addons/loaders/GLTFLoader.js'),import('three/addons/environments/RoomEnvironment.js')]);
-const stage=document.getElementById('stage'),scene=new THREE.Scene();scene.background=new THREE.Color(0xf5f6f8);const camera=new THREE.PerspectiveCamera(38,1,.01,100);const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.2;stage.appendChild(renderer.domElement);const pmrem=new THREE.PMREMGenerator(renderer);scene.environment=pmrem.fromScene(new RoomEnvironment(),.04).texture;scene.add(new THREE.HemisphereLight(0xffffff,0x9ba6b6,2));const light=new THREE.DirectionalLight(0xffffff,3);light.position.set(3,6,4);scene.add(light);const grid=new THREE.GridHelper(14,28,0xd8dde4,0xe4e8ed);grid.position.y=-.025;scene.add(grid);grid.visible=false;const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.09;controls.maxPolarAngle=Math.PI*.49;controls.enablePan=true;controls.touches.ONE=THREE.TOUCH.ROTATE;controls.touches.TWO=THREE.TOUCH.DOLLY_PAN;controls.minDistance=1;controls.maxDistance=15;let model,mixer,clips={},markers=[],xray=false,show=true,hardware=false,dim=new THREE.Vector3(2,1,4),longZ=true;const original=new Map(),paintMaterials=[],lampMaterials=[],bodyState={},running=new Map();let reveal=false,locked=false,gridOn=false;const $v=id=>document.getElementById(id);const bodyStatus=t=>{$v('bodyStatus').textContent=t};const closureDefs=[['doorLF','Left door'],['doorRF','Right door'],['hood','Hood'],['trunk','Trunk']];const lampDefs=[['head','Headlights'],['tail','Tail lights'],['brake','Brake lights'],['left','Left indicator'],['right','Right indicator'],['hazard','Hazard lights'],['reverse','Reverse lights']];const buttons={};function toggleButton(parent,key,label,fn){let b=document.createElement('button');b.textContent=label;b.dataset.glyph=({doorLF:"◧",doorRF:"◨",hood:"⌑",trunk:"▱",lock:"▣",wiper:"◠",head:"☼",tail:"◉",brake:"⊙",left:"←",right:"→",hazard:"△",reverse:"↶"})[key]||"";b.setAttribute('aria-pressed','false');b.disabled=true;b.onclick=fn;$v(parent).append(b);buttons[key]=b;return b}function state(k,v){bodyState[k]=v;buttons[k]?.setAttribute('aria-pressed',String(v))}function playClosure(k){if(locked){bodyStatus('Unlock vehicle before operating closures.');return}if(running.has(k))return;let next=!bodyState[k],clip=clips[k+'_'+(next?'open':'close')];if(!clip){bodyStatus('Animation unavailable: '+k);return}let previous=bodyState[k+'_action'];if(previous)previous.stop();let a=mixer.clipAction(clip);a.reset().setLoop(THREE.LoopOnce,1);a.clampWhenFinished=true;a.play();bodyState[k+'_action']=a;running.set(k,a);buttons[k].disabled=true;state(k,next);bodyStatus(buttons[k].textContent+(next?' opening':' closing'));}for(let [k,l] of closureDefs)toggleButton('closures',k,l,()=>playClosure(k));toggleButton('closures','lock','Central lock',()=>{if(running.size||closureDefs.some(([k])=>bodyState[k])){bodyStatus('Close all panels before locking.');return}locked=!locked;state('lock',locked);bodyStatus(locked?'Vehicle locked (simulated)':'Vehicle unlocked')});toggleButton('closures','wiper','Wipers',()=>{let a=mixer.clipAction(clips.wiperFront||clips.wipers);if(bodyState.wiper)a.stop();else a.reset().setLoop(THREE.LoopRepeat,Infinity).play();state('wiper',!bodyState.wiper)});for(let [k,l] of lampDefs)toggleButton('lighting',k,l,()=>{state(k,!bodyState[k]);bodyStatus(l+(bodyState[k]?' on':' off'))});function theme(dark){document.body.dataset.theme=dark?'dark':'light';scene.background.set(dark?0x0b131c:0xf5f6f8);$v('theme').textContent=dark?'Light mode':'Dark mode';try{localStorage.setItem('twinTheme',dark?'dark':'light')}catch{}}let dark=true;try{dark=localStorage.getItem('twinTheme')!=='light'}catch{}theme(dark);$v('theme').onclick=$v('theme2').onclick=()=>theme(document.body.dataset.theme!=='dark');$v('gridToggle').onclick=()=>{gridOn=!gridOn;grid.visible=gridOn};$v('bodyTab').onclick=()=>{$v('bodyPane').hidden=false;$v('appearancePane').hidden=true;$v('bodyTab').classList.add('active');$v('appearanceTab').classList.remove('active')};$v('appearanceTab').onclick=()=>{$v('bodyPane').hidden=true;$v('appearancePane').hidden=false;$v('bodyTab').classList.remove('active');$v('appearanceTab').classList.add('active')};for(let [label,color] of [['Original',null],['Silver','#b9c1c9'],['White','#f2f3f5'],['Obsidian','#171b22'],['Red','#a91f32'],['Blue','#2355a0'],['Green','#315d4b']]){let b=document.createElement('button');b.className='swatch';b.style.background=color||'#aaa';b.title=label;b.setAttribute('aria-label',label);b.setAttribute('aria-pressed',String(color===null));b.disabled=true;b.onclick=()=>{for(let [m,c,map] of paintMaterials){m.color.copy(c);m.map=map;if(color){m.color.set(color);m.map=null}m.needsUpdate=true}for(let x of $v('paints').children)x.setAttribute('aria-pressed',String(x===b));bodyStatus('Paint: '+label)};$v('paints').append(b)}$v('zoneText').onclick=()=>{reveal=!reveal;$v('zoneText').classList.toggle('active',reveal)};$v('bodyReset').onclick=()=>{if(!mixer)return;locked=false;state('lock',false);for(let [k] of closureDefs)if(bodyState[k]&&!running.has(k))playClosure(k);for(let [k] of lampDefs)state(k,false);if(bodyState.wiper)buttons.wiper.click();bodyStatus('Reset requested; moving panels must finish before another reset.')};const clock=new THREE.Clock();function view(v){const p={iso:[5,3.1,5],top:[0,7.8,.001],side:longZ?[7.8,1.4,0]:[0,1.4,7.8],front:longZ?[0,1.4,7.8]:[7.8,1.4,0]}[v];camera.position.set(...p);controls.target.set(0,dim.y*.43,0);camera.position.sub(controls.target).multiplyScalar(Math.max(1,1.25/camera.aspect)).add(controls.target);controls.update()}view('iso');function resize(){if(!stage.clientWidth||!stage.clientHeight)return;renderer.setSize(stage.clientWidth,stage.clientHeight);camera.aspect=stage.clientWidth/stage.clientHeight;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(stage);resize();new GLTFLoader().load('./vehicle.glb',g=>{model=g.scene;model.traverse(o=>{if(o.isMesh&&/shadow/i.test(o.name))o.visible=false});let b=new THREE.Box3().setFromObject(model),s=b.getSize(new THREE.Vector3());model.scale.multiplyScalar(4.6/Math.max(s.x,s.z,s.y));b.setFromObject(model);let center=b.getCenter(new THREE.Vector3());model.position.sub(center);model.position.y+=b.getSize(new THREE.Vector3()).y/2;scene.add(model);dim=b.getSize(new THREE.Vector3());longZ=dim.z>=dim.x;view('iso');controls.target.set(0,dim.y*.43,0);controls.update();model.traverse(o=>{if(o.isMesh){o.material=Array.isArray(o.material)?o.material.map(m=>m.clone()):o.material.clone();for(let m of [].concat(o.material))original.set(m,{opacity:m.opacity,transparent:m.transparent,depthWrite:m.depthWrite})}});mixer=new THREE.AnimationMixer(model);for(let c of g.animations)clips[c.name]=c;mixer.addEventListener('finished',e=>{for(let [k,a] of running)if(a===e.action){running.delete(k);buttons[k].disabled=false;bodyStatus(buttons[k].textContent+(bodyState[k]?' open':' closed'))}});const nodeNames=g.parser.json.nodes;const parentIndex=new Map();nodeNames.forEach((n,i)=>(n.children||[]).forEach(c=>parentIndex.set(c,i)));model.traverse(o=>{if(!o.isMesh)return;let assoc=g.parser.associations.get(o);let idx=assoc?.nodes;let name=o.name;if(idx!==undefined){let p=parentIndex.get(idx);if(p!==undefined)name+=' '+nodeNames[p].name}for(let m of [].concat(o.material)){if(/carpaint|carosserie/i.test(m.name))paintMaterials.push([m,m.color.clone(),m.map]);if(!m.emissive)continue;let group=/lumire_blanche/i.test(m.name)?'frontL':/lumire_rouge/i.test(m.name)?'rearL':null;if(group)lampMaterials.push({m,group,base:m.emissive.clone(),intensity:m.emissiveIntensity})}});for(let [k] of closureDefs)buttons[k].disabled=!(clips[k+'_open']&&clips[k+'_close']);buttons.lock.disabled=false;for(let [k] of closureDefs)buttons[k].title='No native closure animation in this model';buttons.wiper.title='No native wiper animation in this model';buttons.wiper.disabled=!(clips.wiperFront||clips.wipers);for(let [k] of lampDefs)buttons[k].disabled=!lampMaterials.some(a=>a.group.startsWith(k==='head'?'front':'rear'))||!['head','tail','brake'].includes(k);for(let b of Object.values(buttons))if(b.disabled)b.hidden=true;for(let b of $v('paints').children)b.disabled=!paintMaterials.length;bodyStatus('Model ready · virtual actuators and lighting');if(g.animations.length){let a=mixer.clipAction(g.animations[0]);let b=toggleButton('closures','aero','Active aero',()=>{if(bodyState.aero){a.stop();state('aero',false)}else{a.reset().setLoop(THREE.LoopOnce,1);a.clampWhenFinished=true;a.play();state('aero',true)}});b.disabled=false;}const names=[/chassis_carpaint_LOD2_47/,/anteriore_dest_20/,/anteriore_sins_30/,/anteriore_dest_20/,/chassis_underside/,/glass_93/,/chassis_details_LOD2_49/,/glass_93/,/detach_lip_5_37/,/post_dest_105/,/ppst_sinis_115/,/detach_door_L_60_63/];const anchors=[];model.updateMatrixWorld(true);for(const x of window.modules){let anchor;model.traverse(o=>{if(!anchor&&names[x.id].test(o.name))anchor=o});if(!anchor)anchor=model;let bounds=new THREE.Box3().setFromObject(anchor),p=bounds.getCenter(new THREE.Vector3());anchors.push({anchor,p});let sphere=new THREE.Mesh(new THREE.SphereGeometry(.045,12,12),new THREE.MeshBasicMaterial({color:0x2464d7,depthTest:false}));sphere.position.copy(p);sphere.renderOrder=10;scene.add(sphere);let box=new THREE.Mesh(new THREE.BoxGeometry(x.id===4?dim.x*.38:.24,x.id===4?.09:.13,x.id===4?dim.z*.35:.27),new THREE.MeshStandardMaterial({color:0x1769d2,transparent:true,opacity:.8,metalness:.2,roughness:.5}));box.position.copy(p);box.visible=false;scene.add(box);let el=document.createElement('button');el.className='marker';el.setAttribute('aria-label',x.name);let label=document.createElement('span');label.textContent=x.name;el.append(label);let reticle=document.createElement("i");reticle.className="reticle";el.append(reticle);el.onclick=()=>{reveal=true;$v('zoneText').classList.add('active');window.choose(x.id)};stage.appendChild(el);markers.push({x,p,el,sphere,box,anchor})}document.getElementById('status').style.display='none';window.updateMarkers=()=>markers.forEach(({x,el,sphere,box})=>{el.className='marker'+(x.fault?' bad':'')+(x.id===window.selectedModule()?' selected':'');sphere.material.color.set(x.fault?0xd84a4a:0x2464d7);box.material.color.set(x.fault?0xd84a4a:x.id===window.selectedModule()?0x1769d2:0x75899e)});window.updateMarkers()},e=>{document.getElementById('status').textContent='Loading geometry… '+(e.total?Math.round(e.loaded/e.total*100)+'%':Math.round(e.loaded/1048576)+' MB');},e=>{document.getElementById('status').textContent='GLB load failed: '+(e.message||'Check vehicle.glb and local HTTP server');console.error(e)});document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>view(b.dataset.view));document.getElementById('resetview').onclick=()=>{window.clearZone();view('iso')};document.addEventListener('keydown',e=>{if(e.key==='Escape')window.clearZone()});document.getElementById('xray').onclick=e=>{xray=!xray;e.target.classList.toggle('active',xray);for(let [m,o] of original){m.opacity=xray?.19:o.opacity;m.transparent=xray||o.transparent;m.depthWrite=xray?false:o.depthWrite;m.needsUpdate=true}};document.getElementById('focus').onclick=()=>{let a=markers[window.selectedModule()];if(a){window.choose(a.x.id);controls.target.copy(a.p);camera.position.copy(a.p).add(new THREE.Vector3(2,1.4,2));controls.update()}};document.getElementById('labels').onclick=e=>{show=!show;e.target.classList.toggle('active',!show)};function frame(){requestAnimationFrame(frame);controls.update();if(mixer)mixer.update(Math.min(clock.getDelta(),.05));let blink=Math.floor(performance.now()/450)%2===0;for(let {m,group,base,intensity} of lampMaterials){let left=group.endsWith('L'),right=group.endsWith('R'),front=group.startsWith('front'),rear=group.startsWith('rear');let turn=blink&&((left&&(bodyState.left||bodyState.hazard))||(right&&(bodyState.right||bodyState.hazard)));let on=turn||(front&&bodyState.head)||(rear&&(bodyState.tail||bodyState.brake||bodyState.reverse))||(group==='center'&&bodyState.brake);m.emissive.copy(on?new THREE.Color(turn?0xff9900:front||bodyState.reverse&&!bodyState.brake?0xffffff:0xff1515):base);m.emissiveIntensity=on?3:intensity}renderer.render(scene,camera);for(let {x,p,el,sphere,anchor} of markers){if(window.zoneSelected()&&x.id===window.selectedModule()){let bounds=new THREE.Box3().setFromObject(anchor);bounds.getCenter(p);let ray=new THREE.Raycaster(camera.position,p.clone().sub(camera.position).normalize());let hits=ray.intersectObject(anchor,true).filter(h=>h.object.visible);if(hits.length)p.copy(hits[0].point);}el.classList.toggle('reveal',reveal&&x.id===window.selectedModule());let v=p.clone().project(camera);el.style.display=show&&window.zoneSelected()&&x.id===window.selectedModule()&&v.z<1&&v.z>-1&&Math.abs(v.x)<1&&Math.abs(v.y)<1?'block':'none';sphere.visible=false;el.style.left=(v.x*.5+.5)*stage.clientWidth+'px';el.style.top=(-v.y*.5+.5)*stage.clientHeight+'px'}}frame();
-} catch(e) {document.getElementById("status").textContent="3D initialization failed: "+e.message+". Run npm install and npm start; ensure WebGL is enabled.";console.error(e);}
-</script><script>(()=>{const w=document.getElementById('workspace'),v=document.getElementById('workspaceView'),l=document.getElementById('toggleLeft'),r=document.getElementById('toggleRight');let prefs={left:false,right:false};try{Object.assign(prefs,JSON.parse(localStorage.getItem('gm-layout-v8')||'{}'))}catch{}const tools={signals:'Live signals',dtcs:'DTCs',repair:'Guided repair',tests:'Test automation',calibration:'Calibration',firmware:'Firmware',analysis:'Fault analysis',requirements:'Requirements',metrics:'Session metrics',logs:'Event logs'};function apply(){const mode=v.value;w.dataset.focus=tools[mode]?'tools':mode;w.classList.toggle('left-closed',!!prefs.left);w.classList.toggle('right-closed',!!prefs.right);l.setAttribute('aria-expanded',String(mode==='systems'||mode==='all'&&!prefs.left));r.setAttribute('aria-expanded',String(mode==='inspector'||mode==='all'&&!prefs.right));l.disabled=r.disabled=mode!=='all';try{localStorage.setItem('gm-layout-v8',JSON.stringify(prefs))}catch{}if(tools[mode]){const b=[...document.querySelectorAll('#tabs button')].find(b=>b.textContent===tools[mode]);if(b)b.click()}window.dispatchEvent(new Event('resize'))}l.onclick=()=>{prefs.left=!prefs.left;apply()};r.onclick=()=>{prefs.right=!prefs.right;apply()};v.onchange=apply;document.getElementById('restoreWorkspace').onclick=()=>{prefs={left:false,right:false};v.value='all';apply()};document.getElementById('workspaceFullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){alert('Full screen is unavailable in this browser. Focus views remain available.')}};document.addEventListener('fullscreenchange',()=>{document.getElementById('workspaceFullscreen').textContent=document.fullscreenElement?'Exit full screen':'Full screen'});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.fullscreenElement&&v.value!=='all'){v.value='all';apply()}});apply()})();</script></body></html>
+const [THREE, {OrbitControls}, {GLTFLoader}, {RoomEnvironment}] = await Promise.all([
+  import('three'),
+  import('three/addons/controls/OrbitControls.js'),
+  import('three/addons/loaders/GLTFLoader.js'),
+  import('three/addons/environments/RoomEnvironment.js')
+]);
+const stage = document.getElementById('stage');
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xe8e8ed);
+const camera = new THREE.PerspectiveCamera(38, 1, 0.01, 100);
+const renderer = new THREE.WebGLRenderer({antialias: true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
+stage.appendChild(renderer.domElement);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x9ba6b6, 2.1));
+const light = new THREE.DirectionalLight(0xffffff, 2.6);
+light.position.set(3, 6, 4);
+scene.add(light);
+const grid = new THREE.GridHelper(14, 28, 0xd0d3da, 0xe4e6ec);
+grid.position.y = -0.08;
+grid.visible = false;
+scene.add(grid);
+const roadCanvas = document.createElement('canvas');
+roadCanvas.width = 256;
+roadCanvas.height = 512;
+const roadDraw = roadCanvas.getContext('2d');
+roadDraw.fillStyle = '#1a1e22';
+roadDraw.fillRect(0, 0, 256, 512);
+roadDraw.fillStyle = '#12161a';
+roadDraw.fillRect(24, 0, 208, 512);
+roadDraw.strokeStyle = '#f5f6f8';
+roadDraw.lineWidth = 5;
+roadDraw.beginPath(); roadDraw.moveTo(16, 0); roadDraw.lineTo(16, 512); roadDraw.stroke();
+roadDraw.beginPath(); roadDraw.moveTo(240, 0); roadDraw.lineTo(240, 512); roadDraw.stroke();
+roadDraw.lineWidth = 7;
+roadDraw.beginPath(); roadDraw.moveTo(78, 0); roadDraw.lineTo(78, 512); roadDraw.stroke();
+roadDraw.beginPath(); roadDraw.moveTo(178, 0); roadDraw.lineTo(178, 512); roadDraw.stroke();
+roadDraw.setLineDash([34, 26]);
+roadDraw.lineWidth = 4;
+roadDraw.beginPath(); roadDraw.moveTo(128, 0); roadDraw.lineTo(128, 512); roadDraw.stroke();
+const roadTex = new THREE.CanvasTexture(roadCanvas);
+roadTex.colorSpace = THREE.SRGBColorSpace;
+roadTex.wrapS = roadTex.wrapT = THREE.RepeatWrapping;
+roadTex.repeat.set(1, 10);
+roadTex.anisotropy = 8;
+const road = new THREE.Mesh(new THREE.PlaneGeometry(12, 70), new THREE.MeshStandardMaterial({ map: roadTex, roughness: 0.95, metalness: 0 }));
+road.rotation.x = -Math.PI / 2;
+road.position.set(0, -0.02, 14);
+scene.add(road);
+const laneMat = new THREE.MeshBasicMaterial({ color: 0x34c759 });
+function laneStrip(x) {
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.04, 32), laneMat);
+  mesh.position.set(x, 0.045, 14);
+  scene.add(mesh);
+  return mesh;
+}
+const laneL = laneStrip(-2.35);
+const laneR = laneStrip(2.35);
+const rig = new THREE.Group();
+scene.add(rig);
+const spots = [0, 1].map(() => {
+  const spot = new THREE.SpotLight(0xfff4cc, 0, 14, 0.2, 0.7, 1.2);
+  scene.add(spot);
+  scene.add(spot.target);
+  return spot;
+});
+let beams = [], pool = null, sensorCone = null, lead = null, leadBox = null, homeX = 0, simSpeed = 0;
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.09;
+controls.maxPolarAngle = Math.PI * 0.49;
+controls.enablePan = true;
+controls.touches.ONE = THREE.TOUCH.ROTATE;
+controls.touches.TWO = THREE.TOUCH.DOLLY_PAN;
+controls.minDistance = 1;
+controls.maxDistance = 15;
+let model, mixer, xray = false, show = true, reveal = true, dim = new THREE.Vector3(2, 1, 4), longZ = true;
+const original = new Map();
+const paintMaterials = [];
+const lampMats = [];
+const hinges = {};
+const spinners = [];
+const wiperPivots = [];
+const buttons = {};
+const bodyState = {};
+let locked = false, gridOn = false, aeroAction = null, tailLamp = null;
+window.readBody = () => bodyState;
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $v = id => document.getElementById(id);
+const bodyStatus = t => { $v('bodyStatus').textContent = t; };
+const closureDefs = [['doorLF','Left door','doorL'],['doorRF','Right door','doorR'],['hood','Hood','hood'],['trunk','Trunk','trunk'],['lock','Central lock','lock'],['wiper','Wipers','wiper']];
+const lampDefs = [['head','Headlights','head'],['tail','Tail lights','tail'],['brake','Brake lights','brake'],['left','Left indicator','left'],['right','Right indicator','right'],['hazard','Hazard lights','hazard'],['reverse','Reverse lights','reverse']];
+function makeAct(parent, key, label, icon, fn) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'act';
+  b.innerHTML = '<span class="act-ico">' + icon + '</span><span class="act-label"></span>';
+  b.querySelector('.act-label').textContent = label;
+  b.setAttribute('aria-pressed', 'false');
+  b.disabled = true;
+  b.onclick = fn;
+  $v(parent).append(b);
+  buttons[key] = b;
+  return b;
+}
+function state(k, v) {
+  bodyState[k] = !!v;
+  buttons[k]?.setAttribute('aria-pressed', String(!!v));
+}
+function trackNode(key, object, axis, angle) {
+  if (!object) return;
+  hinges[key] = {object, axis, open: angle, value: 0, target: 0, base: object.rotation[axis]};
+}
+function hingeAt(key, object, worldPoint, axis, angle) {
+  if (!object?.parent) return;
+  const parent = object.parent;
+  const pivot = new THREE.Group();
+  parent.add(pivot);
+  pivot.position.copy(parent.worldToLocal(worldPoint.clone()));
+  pivot.attach(object);
+  hinges[key] = {object: pivot, axis, open: angle, value: 0, target: 0, base: 0};
+}
+function panelOpen() {
+  return ['doorLF','doorRF','hood','trunk'].some(k => hinges[k] && hinges[k].target > 0.04);
+}
+function toggleClosure(key) {
+  const h = hinges[key];
+  if (!h) { bodyStatus('That panel is not in this vehicle model.'); window.logEvent?.('Panel unavailable: ' + key); return; }
+  if (locked) { bodyStatus('Unlock the vehicle before opening a panel.'); window.logEvent?.('Panel blocked: vehicle is locked'); return; }
+  const opening = h.target < 0.5;
+  h.target = opening ? 1 : 0;
+  state(key, opening);
+  const label = buttons[key].querySelector('.act-label').textContent;
+  bodyStatus(label + (opening ? ' opening.' : ' closing.'));
+  window.logEvent?.(label + (opening ? ' opening' : ' closing'));
+}
+closureDefs.forEach(([key, label, icon]) => {
+  if (key === 'lock') {
+    makeAct('closures', key, label, window.ICON[icon], () => {
+      if (!locked && panelOpen()) { bodyStatus('Close every panel before locking.'); window.logEvent?.('Lock refused: a panel is open'); return; }
+      locked = !locked;
+      state('lock', locked);
+      bodyStatus(locked ? 'Vehicle locked. Panels stay shut.' : 'Vehicle unlocked.');
+      window.logEvent?.(locked ? 'Vehicle locked' : 'Vehicle unlocked');
+    });
+    return;
+  }
+  if (key === 'wiper') {
+    makeAct('closures', key, label, window.ICON[icon], () => {
+      state('wiper', !bodyState.wiper);
+      bodyStatus(bodyState.wiper ? 'Wipers on.' : 'Wipers parked.');
+      window.logEvent?.(bodyState.wiper ? 'Wipers on' : 'Wipers parked');
+    });
+    return;
+  }
+  makeAct('closures', key, label, window.ICON[icon], () => toggleClosure(key));
+});
+lampDefs.forEach(([key, label, icon]) => makeAct('lighting', key, label, window.ICON[icon], () => {
+  if (key === 'hazard') {
+    const on = !bodyState.hazard;
+    state('hazard', on);
+    if (on) { state('left', false); state('right', false); }
+  } else if (key === 'left' || key === 'right') {
+    state(key, !bodyState[key]);
+    if (bodyState[key]) state('hazard', false);
+  } else state(key, !bodyState[key]);
+  bodyStatus(label + (bodyState[key] ? ' on.' : ' off.'));
+  window.logEvent?.(label + (bodyState[key] ? ' on' : ' off'));
+}));
+function applyTheme(dark) {
+  document.body.dataset.theme = dark ? 'dark' : 'light';
+  scene.background.set(dark ? 0x2c2c2e : 0xe8e8ed);
+  grid.material.color?.set?.(dark ? 0x3a3a3c : 0xd0d3da);
+  if (grid.material) {
+    const mats = [].concat(grid.material);
+    mats.forEach(mat => { if (mat.color) mat.color.set(dark ? 0x3a3a3c : 0xd0d3da); });
+  }
+  $v('theme').textContent = dark ? 'Light' : 'Dark';
+  $v('theme').setAttribute('aria-pressed', String(dark));
+  $v('theme2').setAttribute('aria-checked', String(dark));
+  try { localStorage.setItem('twinTheme', dark ? 'dark' : 'light'); } catch {}
+}
+let dark = false;
+try { dark = localStorage.getItem('twinTheme') === 'dark'; } catch {}
+applyTheme(dark);
+$v('theme').onclick = () => applyTheme(document.body.dataset.theme !== 'dark');
+$v('theme2').onclick = () => applyTheme($v('theme2').getAttribute('aria-checked') !== 'true');
+$v('gridToggle').onclick = () => {
+  gridOn = !gridOn;
+  grid.visible = gridOn;
+  $v('gridToggle').setAttribute('aria-checked', String(gridOn));
+  bodyStatus(gridOn ? 'Floor grid on.' : 'Floor grid off.');
+};
+$v('bodyTab').onclick = () => {
+  $v('bodyPane').hidden = false;
+  $v('appearancePane').hidden = true;
+  $v('bodyTab').classList.add('active');
+  $v('appearanceTab').classList.remove('active');
+};
+$v('appearanceTab').onclick = () => {
+  $v('bodyPane').hidden = true;
+  $v('appearancePane').hidden = false;
+  $v('bodyTab').classList.remove('active');
+  $v('appearanceTab').classList.add('active');
+};
+for (const [label, color] of [['Original', null],['Silver','#c5ccd4'],['White','#f4f5f7'],['Obsidian','#1c1c1e'],['Red','#b42318'],['Blue','#1d4f91'],['Green','#1f6b45']]) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'swatch';
+  b.style.background = color || 'linear-gradient(135deg,#d7dbe2,#8d97a5)';
+  b.title = label;
+  b.setAttribute('aria-label', label + ' paint');
+  b.setAttribute('aria-pressed', String(color === null));
+  b.disabled = true;
+  b.onclick = () => {
+    if (!paintMaterials.length) { bodyStatus('No paintable body material in this model.'); return; }
+    for (const [mat, base, map] of paintMaterials) {
+      mat.color.copy(base);
+      mat.map = map;
+      if (color) { mat.color.set(color); mat.map = null; }
+      mat.needsUpdate = true;
+    }
+    for (const sw of $v('paints').children) sw.setAttribute('aria-pressed', String(sw === b));
+    bodyStatus('Paint set to ' + label + '.');
+    window.logEvent?.('Paint: ' + label);
+  };
+  $v('paints').append(b);
+}
+$v('zoneText').onclick = () => {
+  reveal = !reveal;
+  $v('zoneText').setAttribute('aria-pressed', String(reveal));
+};
+$v('labels').onclick = () => {
+  show = !show;
+  $v('labels').setAttribute('aria-pressed', String(show));
+};
+$v('bodyReset').onclick = () => {
+  if (!model) { bodyStatus('The vehicle model is still loading.'); return; }
+  locked = false;
+  state('lock', false);
+  for (const key of ['doorLF','doorRF','hood','trunk']) {
+    if (hinges[key]) hinges[key].target = 0;
+    state(key, false);
+  }
+  for (const [key] of lampDefs) state(key, false);
+  state('wiper', false);
+  if (aeroAction) { aeroAction.stop(); state('aero', false); }
+  bodyStatus('Controls reset. Panels are returning home.');
+  window.logEvent?.('Body controls reset');
+};
+const clock = new THREE.Clock();
+function view(v) {
+  if (v === 'road') {
+    camera.position.set(0, 4.4, -9.6);
+    controls.target.set(0, 0.45, 11);
+    controls.update();
+  } else {
+    const p = {iso:[5, 3.1, 5], top:[0, 7.8, 0.001], side: longZ ? [7.8, 1.4, 0] : [0, 1.4, 7.8], front: longZ ? [0, 1.4, 7.8] : [7.8, 1.4, 0]}[v];
+    camera.position.set(...p);
+    controls.target.set(0, dim.y * 0.43, 0);
+    camera.position.sub(controls.target).multiplyScalar(Math.max(1, 1.25 / camera.aspect)).add(controls.target);
+    controls.update();
+  }
+  document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === v));
+}
+view('iso');
+function resize() {
+  if (!stage.clientWidth || !stage.clientHeight) return;
+  renderer.setSize(stage.clientWidth, stage.clientHeight);
+  camera.aspect = stage.clientWidth / stage.clientHeight;
+  camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(stage);
+resize();
+const markers = [];
+new GLTFLoader().load('./vehicle.glb', g => {
+  model = g.scene;
+  model.traverse(o => { if (o.isMesh && /shadow/i.test(o.name)) o.visible = false; });
+  const b = new THREE.Box3().setFromObject(model);
+  const s = b.getSize(new THREE.Vector3());
+  model.scale.multiplyScalar(4.6 / Math.max(s.x, s.z, s.y));
+  b.setFromObject(model);
+  const center = b.getCenter(new THREE.Vector3());
+  model.position.sub(center);
+  model.position.y += b.getSize(new THREE.Vector3()).y / 2;
+  scene.add(model);
+  dim = b.getSize(new THREE.Vector3());
+  longZ = dim.z >= dim.x;
+  view('iso');
+  model.traverse(o => {
+    if (!o.isMesh) return;
+    o.material = Array.isArray(o.material) ? o.material.map(mat => mat.clone()) : o.material.clone();
+    for (const mat of [].concat(o.material)) original.set(mat, {opacity: mat.opacity, transparent: mat.transparent, depthWrite: mat.depthWrite});
+  });
+  mixer = new THREE.AnimationMixer(model);
+  const find = re => { let found = null; model.traverse(o => { if (!found && re.test(o.name || '')) found = o; }); return found; };
+  trackNode('doorLF', find(/^detach_door_L_60_63$/), 'y', -1.15);
+  trackNode('doorRF', find(/^detach_door_R_60_67$/), 'y', 1.15);
+  trackNode('trunk', find(/^detach_trunk_50_85$/), 'x', -0.9);
+  const canopy = find(/^glass_detachable_95$/);
+  if (canopy) {
+    const box = new THREE.Box3().setFromObject(canopy);
+    hingeAt('hood', canopy, new THREE.Vector3((box.min.x + box.max.x) / 2, box.max.y, box.max.z), 'x', -0.7);
+  }
+  model.traverse(o => { if (/^bone_wheel/.test(o.name || '')) spinners.push(o); });
+  const glass = find(/^glass_93$/);
+  if (glass) {
+    const box = new THREE.Box3().setFromObject(glass);
+    const size = box.getSize(new THREE.Vector3());
+    [-0.22, 0.22].forEach(side => {
+      const pivot = new THREE.Group();
+      const world = new THREE.Vector3(box.min.x + size.x * (0.5 + side), box.max.y - size.y * 0.22, box.max.z - size.z * 0.04);
+      model.worldToLocal(world);
+      pivot.position.copy(world);
+      const blade = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.012, Math.max(0.35, size.z * 0.2)), new THREE.MeshStandardMaterial({color: 0xe8e8ed, metalness: 0.6, roughness: 0.25}));
+      blade.position.z = -Math.max(0.12, size.z * 0.08);
+      pivot.add(blade);
+      model.add(pivot);
+      wiperPivots.push(pivot);
+    });
+  }
+  model.updateMatrixWorld(true);
+  const headCenters = [];
+  model.traverse(o => {
+    if (!o.isMesh) return;
+    const box = new THREE.Box3().setFromObject(o);
+    const c = box.getCenter(new THREE.Vector3());
+    for (const mat of [].concat(o.material)) {
+      if (/carosserie|carpaint/i.test(mat.name || '') || /carpaint/i.test(o.name || '')) paintMaterials.push([mat, mat.color.clone(), mat.map]);
+      const blob = (mat.name || '') + ' ' + (o.name || '');
+      const roles = [];
+      if (/lumire_blanche/i.test(mat.name || '') && c.z > 0) { roles.push('head'); headCenters.push(c.clone()); }
+      if (/lumire_blanche/i.test(mat.name || '') && c.z <= 0) roles.push('reverse');
+      if (/lumire_rouge|emissive_ID_rear|emissive_ID_third/i.test(blob)) roles.push('tail');
+      if (/thirdlight|material\.041/i.test(blob)) roles.push('brake');
+      if (/lumire_orange/i.test(mat.name || '')) roles.push(c.x > 0 ? 'indL' : 'indR');
+      if (/^material\.002$/i.test(mat.name || '') && c.z < 0) roles.push('reverse');
+      if (!roles.length || !mat.emissive) continue;
+      const authored = mat.emissive.clone();
+      if (authored.getHex() === 0) authored.set(0xffffff);
+      lampMats.push({m: mat, authored, roles});
+      mat.emissive.setHex(0x000000);
+      mat.emissiveIntensity = 0;
+    }
+  });
+  if (g.animations.length) {
+    aeroAction = mixer.clipAction(g.animations[0]);
+    const b = makeAct('closures', 'aero', 'Active aero', window.ICON.aero, () => {
+      if (bodyState.aero) { aeroAction.stop(); state('aero', false); bodyStatus('Active aero stowed.'); window.logEvent?.('Active aero stowed'); }
+      else { aeroAction.reset().setLoop(THREE.LoopOnce, 1); aeroAction.clampWhenFinished = true; aeroAction.play(); state('aero', true); bodyStatus('Active aero deploying.'); window.logEvent?.('Active aero deploying'); }
+    });
+    b.disabled = false;
+  }
+  for (const b of Object.values(buttons)) b.disabled = false;
+  for (const sw of $v('paints').children) sw.disabled = false;
+  homeX = model.position.x;
+  tailLamp = new THREE.PointLight(0xff2a2a, 0, 16);
+  tailLamp.position.set(0, 0.55, -dim.z * 0.5);
+  rig.add(tailLamp);
+  const beamGeo = new THREE.CylinderGeometry(0.22, 0.025, 7.2, 24, 1, true);
+  beamGeo.rotateX(Math.PI / 2);
+  beamGeo.translate(0, 0, 3.6);
+  const beamMat = new THREE.MeshBasicMaterial({ color: 0xfff1c2, transparent: true, opacity: 0.34, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending });
+  const poolCanvas = document.createElement('canvas');
+  poolCanvas.width = 64;
+  poolCanvas.height = 256;
+  const poolDraw = poolCanvas.getContext('2d');
+  const poolImage = poolDraw.createImageData(64, 256);
+  for (let y = 0; y < 256; y++) {
+    const along = Math.pow(1 - y / 255, 1.15);
+    for (let x = 0; x < 64; x++) {
+      const across = Math.pow(1 - Math.abs(x - 31.5) / 31.5, 1.6);
+      const i = (y * 64 + x) * 4;
+      poolImage.data[i] = 255;
+      poolImage.data[i + 1] = 236;
+      poolImage.data[i + 2] = 176;
+      poolImage.data[i + 3] = Math.round(along * across * 170);
+    }
+  }
+  poolDraw.putImageData(poolImage, 0, 0);
+  const poolTex = new THREE.CanvasTexture(poolCanvas);
+  poolTex.colorSpace = THREE.SRGBColorSpace;
+  const lamp = headCenters.length
+    ? headCenters.reduce((a, p) => a.add(p), new THREE.Vector3()).multiplyScalar(1 / headCenters.length)
+    : new THREE.Vector3(0, 0.7, dim.z * 0.42);
+  beams = [-0.42, 0.42].map(dx => {
+    const beam = new THREE.Mesh(beamGeo, beamMat);
+    beam.position.set(lamp.x + dx, lamp.y - 0.05, lamp.z + 0.05);
+    beam.rotation.x = 0.16;
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.035, 12, 8), new THREE.MeshBasicMaterial({ color: 0xfff6d0 }));
+    beam.add(bulb);
+    beam.visible = false;
+    rig.add(beam);
+    return beam;
+  });
+  pool = [-0.42, 0.42].map(dx => {
+    const patch = new THREE.Mesh(new THREE.PlaneGeometry(0.48, 6.4), new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+    patch.rotation.x = -Math.PI / 2;
+    patch.position.set(lamp.x + dx, 0.03, lamp.z + 3.5);
+    patch.visible = false;
+    rig.add(patch);
+    return patch;
+  });
+  const coneGeo = new THREE.ConeGeometry(2.2, 13, 20, 1, true);
+  coneGeo.rotateX(Math.PI / 2);
+  coneGeo.translate(0, 0, 7);
+  sensorCone = new THREE.Mesh(coneGeo, new THREE.MeshBasicMaterial({ color: 0x0a84ff, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide }));
+  sensorCone.position.set(0, 0.72, dim.z * 0.4);
+  rig.add(sensorCone);
+  lead = new THREE.Group();
+  const leadBody = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.62, 3.4), new THREE.MeshBasicMaterial({ color: 0x2c333c }));
+  leadBody.position.y = 0.48;
+  const leadCab = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.48, 1.5), new THREE.MeshBasicMaterial({ color: 0x8ea0b5 }));
+  leadCab.position.set(0, 0.95, -0.15);
+  lead.add(leadBody, leadCab);
+  leadBox = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(2.2, 1.6, 4.1)), new THREE.LineBasicMaterial({ color: 0x34c759 }));
+  leadBox.position.y = 0.75;
+  lead.add(leadBox);
+  lead.position.set(0, 0, 12);
+  scene.add(lead);
+  bodyStatus(paintMaterials.length ? 'Model ready. Body, lamps, and paint respond.' : 'Model ready. Body and lamps respond.');
+  const anchors = [/chassis_carpaint_LOD2_47/,/anteriore_dest_20/,/anteriore_sins_30/,/anteriore_dest_20/,/chassis_underside/,/glass_93/,/chassis_details_LOD2_49/,/glass_93/,/detach_lip_5_37/,/post_dest_105/,/ppst_sinis_115/,/detach_door_L_60_63/];
+  model.updateMatrixWorld(true);
+  for (const x of window.modules) {
+    let anchor = null;
+    model.traverse(o => { if (!anchor && anchors[x.id].test(o.name || '')) anchor = o; });
+    if (!anchor) anchor = model;
+    const bounds = new THREE.Box3().setFromObject(anchor);
+    const p = bounds.getCenter(new THREE.Vector3());
+    const el = document.createElement('button');
+    el.type = 'button';
+    el.className = 'marker';
+    el.setAttribute('aria-label', x.name);
+    const label = document.createElement('span');
+    label.textContent = x.name;
+    el.append(label);
+    const reticle = document.createElement('i');
+    reticle.className = 'reticle';
+    el.append(reticle);
+    el.onclick = () => { reveal = true; $v('zoneText').setAttribute('aria-pressed', 'true'); window.choose(x.id); };
+    stage.appendChild(el);
+    markers.push({x, p, el, anchor});
+  }
+  document.getElementById('status').hidden = true;
+  window.updateMarkers = () => markers.forEach(({x, el}) => {
+    const on = x.id === window.selectedModule() && window.zoneSelected();
+    el.className = 'marker' + (x.fault ? ' bad' : '') + (on ? ' selected' : '');
+  });
+  window.updateMarkers();
+}, e => {
+  document.getElementById('status').hidden = false;
+  document.getElementById('status').textContent = 'Loading geometry… ' + (e.total ? Math.round(e.loaded / e.total * 100) + '%' : Math.round(e.loaded / 1048576) + ' MB');
+}, e => {
+  document.getElementById('status').hidden = false;
+  document.getElementById('status').textContent = 'The vehicle file did not load. Start the local server from this folder and keep vehicle.glb beside index.html.';
+  console.error(e);
+});
+document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => view(b.dataset.view));
+document.getElementById('resetview').onclick = () => { window.clearZone(); view('iso'); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !document.fullscreenElement) window.clearZone(); });
+document.getElementById('xray').onclick = e => {
+  xray = !xray;
+  e.currentTarget.setAttribute('aria-pressed', String(xray));
+  for (const [mat, o] of original) {
+    mat.opacity = xray ? 0.18 : o.opacity;
+    mat.transparent = xray || o.transparent;
+    mat.depthWrite = xray ? false : o.depthWrite;
+    mat.needsUpdate = true;
+  }
+};
+document.getElementById('focus').onclick = () => {
+  const marker = markers[window.selectedModule()];
+  if (!marker) { bodyStatus('The vehicle is still loading.'); return; }
+  window.choose(marker.x.id);
+  controls.target.copy(marker.p);
+  camera.position.copy(marker.p).add(new THREE.Vector3(2, 1.2, 2.2));
+  controls.update();
+};
+function frame() {
+  requestAnimationFrame(frame);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const cmd = window.simCommand?.() || { gear: 'park', laneOn: true, paused: false, brake: false, faults: {} };
+  const targetSpeed = cmd.gear === 'drive' && !cmd.paused && !cmd.faults.drive ? (cmd.brake ? 16 : 74) : 0;
+  simSpeed += (targetSpeed - simSpeed) * Math.min(1, dt * 1.6);
+  if (simSpeed < 0.2 && targetSpeed === 0) simSpeed = 0;
+  const t = performance.now() / 1000;
+  const depart = !!(cmd.faults && cmd.faults.steer) && cmd.gear === 'drive';
+  const lost = !!(cmd.faults && cmd.faults.adas);
+  const offset = cmd.gear === 'drive' ? (depart ? Math.sin(t * 1.3) * 0.85 : Math.sin(t * 0.4) * 0.08) : 0;
+  const leadM = 15 + Math.sin(t * 0.45) * 3;
+  window.driveState = { speed: simSpeed, gear: cmd.gear, laneOn: cmd.laneOn, lost, depart, lead: leadM, blocked: !!(cmd.faults && cmd.faults.drive) && cmd.gear === 'drive' };
+  window.paintAdas?.(window.driveState);
+  const speedEl = document.getElementById('speed');
+  if (speedEl) speedEl.textContent = Math.round(simSpeed) + ' km/h';
+  roadTex.offset.y = (roadTex.offset.y - (simSpeed / 3.6) * dt / 7) % 1;
+  if (model) model.position.x += ((homeX + offset) - model.position.x) * Math.min(1, dt * 3);
+  rig.position.x = model ? model.position.x : 0;
+  const lanesOn = !!cmd.laneOn && !lost;
+  laneL.visible = laneR.visible = lanesOn;
+  const laneColor = depart ? 0xff9f0a : cmd.gear === 'drive' ? 0x34c759 : 0x0a84ff;
+  laneMat.color.setHex(laneColor);
+  if (sensorCone) sensorCone.visible = lanesOn;
+  if (lead) {
+    lead.visible = cmd.gear === 'drive';
+    lead.position.z = 7 + leadM * 0.28;
+    lead.position.x = 0;
+  }
+  if (leadBox) {
+    leadBox.visible = lanesOn && cmd.gear === 'drive';
+    leadBox.material.color.setHex(lost ? 0xff453a : depart ? 0xff9f0a : 0x34c759);
+  }
+  controls.update();
+  if (mixer) mixer.update(dt);
+  for (const h of Object.values(hinges)) {
+    const diff = h.target - h.value;
+    h.value = reduceMotion || Math.abs(diff) < 0.004 ? h.target : h.value + diff * 0.14;
+    h.object.rotation[h.axis] = h.base + h.open * h.value;
+  }
+  const spin = simSpeed * dt * 0.08;
+  for (const bone of spinners) bone.rotation.x += spin;
+  if (wiperPivots.length) {
+    const sweep = bodyState.wiper ? Math.sin(performance.now() / 170) * 0.85 : 0;
+    wiperPivots.forEach((p, i) => { p.rotation.x = sweep * (i ? 1 : 0.9); });
+  }
+  const blink = Math.floor(performance.now() / 420) % 2 === 0;
+  const leftOn = bodyState.left || bodyState.hazard;
+  const rightOn = bodyState.right || bodyState.hazard;
+  for (const lamp of lampMats) {
+    let on = false, color = 0xffffff, power = 3;
+    if (lamp.roles.includes('head') && bodyState.head) { on = true; color = 0xfff6d8; power = 28; }
+    if (lamp.roles.includes('tail') && bodyState.tail) { on = true; color = 0xff2d2d; power = 8; }
+    if ((lamp.roles.includes('tail') || lamp.roles.includes('brake')) && bodyState.brake) { on = true; color = 0xff1a1a; power = 18; }
+    if (lamp.roles.includes('indL') && leftOn && blink) { on = true; color = 0xff9f0a; power = 16; }
+    if (lamp.roles.includes('indR') && rightOn && blink) { on = true; color = 0xff9f0a; power = 16; }
+    if (lamp.roles.includes('reverse') && bodyState.reverse && !bodyState.brake) { on = true; color = 0xf7f7ff; power = 12; }
+    if (on) { lamp.m.emissive.setHex(color); lamp.m.emissiveIntensity = power; }
+    else { lamp.m.emissive.setHex(0x000000); lamp.m.emissiveIntensity = 0; }
+  }
+  const heads = !!bodyState.head;
+  beams.forEach(b => { b.visible = heads; });
+  if (pool) pool.forEach(p => { p.visible = heads; });
+  spots.forEach((spot, i) => {
+    const beam = beams[i];
+    if (!beam) return;
+    const origin = new THREE.Vector3();
+    beam.getWorldPosition(origin);
+    spot.position.copy(origin);
+    spot.target.position.set(origin.x, 0.02, origin.z + 7);
+    spot.intensity = heads ? 220 : 0;
+  });
+  if (tailLamp) tailLamp.intensity = bodyState.brake ? 30 : bodyState.tail ? 12 : bodyState.reverse ? 8 : 0;
+  if (tailLamp && bodyState.reverse && !bodyState.brake && !bodyState.tail) tailLamp.color.setHex(0xf4f7ff);
+  else if (tailLamp) tailLamp.color.setHex(0xff2a2a);
+  renderer.render(scene, camera);
+  for (const {x, p, el, anchor} of markers) {
+    if (window.zoneSelected() && x.id === window.selectedModule()) {
+      const bounds = new THREE.Box3().setFromObject(anchor);
+      bounds.getCenter(p);
+      const ray = new THREE.Raycaster(camera.position, p.clone().sub(camera.position).normalize());
+      const hits = ray.intersectObject(anchor, true).filter(h => h.object.visible);
+      if (hits.length) p.copy(hits[0].point);
+    }
+    const selectedNow = window.zoneSelected() && x.id === window.selectedModule();
+    el.classList.toggle('reveal', reveal && selectedNow);
+    const v = p.clone().project(camera);
+    const visible = show && selectedNow && v.z < 1 && v.z > -1 && Math.abs(v.x) < 1.05 && Math.abs(v.y) < 1.05;
+    el.style.display = visible ? 'block' : 'none';
+    el.style.left = (v.x * 0.5 + 0.5) * stage.clientWidth + 'px';
+    el.style.top = (-v.y * 0.5 + 0.5) * stage.clientHeight + 'px';
+  }
+}
+frame();
+} catch (e) {
+  const status = document.getElementById('status');
+  status.hidden = false;
+  status.textContent = '3D initialization failed: ' + e.message + '. Run npm install, then start a local server in this folder.';
+  console.error(e);
+}
+</script>
+<script>
+(() => {
+  const w = document.getElementById('workspace');
+  const v = document.getElementById('workspaceView');
+  const l = document.getElementById('toggleLeft');
+  const r = document.getElementById('toggleRight');
+  let prefs = {left: false, right: false};
+  try { Object.assign(prefs, JSON.parse(localStorage.getItem('gm-layout-v8') || '{}')); } catch {}
+  const tools = {signals:'Live signals', dtcs:'DTCs', repair:'Guided repair', tests:'Test automation', calibration:'Calibration', firmware:'Firmware', analysis:'Fault analysis', requirements:'Requirements', metrics:'Session metrics', logs:'Event logs'};
+  function apply() {
+    const mode = v.value;
+    w.dataset.focus = tools[mode] ? 'tools' : mode;
+    w.classList.toggle('left-closed', !!prefs.left);
+    w.classList.toggle('right-closed', !!prefs.right);
+    l.setAttribute('aria-expanded', String(mode === 'systems' || (mode === 'all' && !prefs.left)));
+    r.setAttribute('aria-expanded', String(mode === 'inspector' || (mode === 'all' && !prefs.right)));
+    l.disabled = r.disabled = mode !== 'all';
+    try { localStorage.setItem('gm-layout-v8', JSON.stringify(prefs)); } catch {}
+    if (tools[mode]) {
+      const b = [...document.querySelectorAll('[data-tool]')].find(n => n.dataset.tool === tools[mode]);
+      if (b) b.click();
+    }
+    const current = tools[mode] ? 'tools' : mode;
+    document.querySelectorAll('#tabbar button').forEach(b => b.classList.toggle('active', mode !== 'all' && b.dataset.focus === current));
+    window.dispatchEvent(new Event('resize'));
+  }
+  l.onclick = () => { prefs.left = !prefs.left; apply(); };
+  r.onclick = () => { prefs.right = !prefs.right; apply(); };
+  v.onchange = apply;
+  document.getElementById('restoreWorkspace').onclick = () => { prefs = {left: false, right: false}; v.value = 'all'; apply(); window.logEvent?.('Layout restored'); };
+  document.getElementById('workspaceFullscreen').onclick = async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await document.documentElement.requestFullscreen();
+    } catch (e) {
+      window.logEvent?.('Full screen is unavailable in this browser. Focus views still work.');
+    }
+  };
+  document.addEventListener('fullscreenchange', () => {
+    document.getElementById('workspaceFullscreen').textContent = document.fullscreenElement ? 'Exit full screen' : 'Full screen';
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !document.fullscreenElement && v.value !== 'all') { v.value = 'all'; apply(); }
+  });
+  document.querySelectorAll('#tabbar button').forEach(b => { b.onclick = () => { v.value = b.dataset.focus; apply(); }; });
+  apply();
+})();
+</script>
+</body>
+</html>
