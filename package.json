@@ -1,0 +1,11 @@
+{
+  "name": "gaussmoto-diagnostic-twin",
+  "version": "8.0.0",
+  "private": true,
+  "scripts": {
+    "start": "python3 -m http.server 8000 --bind 127.0.0.1"
+  },
+  "dependencies": {
+    "three": "0.169.0"
+  }
+}
